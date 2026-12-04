@@ -19,11 +19,10 @@ Modern hearing aids often struggle to adapt to rapidly changing sound environmen
 
 ## Get started
 
-* Learn how to host your own instance of the PRISM Research Portal: [Setup Guide documentation.](guide/developer.qmd)
-* Learn how to design and deploy your own PRISM experiments from the Research Portal: [Researcher Guide documentation.](guide/user.qmd)
-* Learn how to use the PRISM App to feedback data to an experiment: [Participant Guide documentation.](guide/participant.qmd)
-* Dive deeper in the [Australian Future Hearing Initiative](https://australianfuturehearing.org/) and live hearing tests you can take: [Other Tools documentation.](guide/extended.qmd)
-* Read about the motivation and science behind the PRISM platform below!
+* **Your lab gave you a link to its PRISM Research Portal.** You don't need to install anything. Go to the [Researcher Guide](guide/user.qmd).
+* **You were invited to take part in a study.** See the [Participant Guide](guide/participant.qmd).
+* **You want to run PRISM for your own lab.** Set up your own copy with [Firebase Setup](guide/firebase.qmd) and the [Setup Guide](guide/developer.qmd). Then use the Researcher Guide.
+* **You want to know more.** Read about the science behind PRISM below, or see the [Australian Future Hearing Initiative](https://australianfuturehearing.org/) and its live hearing tests in [Other Tools](guide/extended.qmd).
 
 ## Capabilities
 
@@ -119,6 +118,8 @@ Researchers can configure **sensor-threshold triggers** that automate data colle
 This trigger system allows PRISM experiments to be event-driven rather than purely scheduled, capturing data precisely when listening conditions are most challenging or interesting.
 
 ## PRISM Study/Experiment Workflow Overview
+
+This section is for labs that run their own copy of PRISM. If your lab already has a Research Portal, go to the [Researcher Guide](guide/user.qmd).
 
 Running a PRISM study requires 3 main components:
 
