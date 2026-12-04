@@ -188,10 +188,10 @@ Answer the prompts:
 | GCP Region | Press **Enter** to keep `australia-southeast1`. |
 | Firebase Project ID | The same project ID again. |
 | Cloud Run service name | Press **Enter** to keep `prism-backend`. |
-| Storage trigger region | Press **Enter** to keep `australia-southeast1`. If your Storage bucket is in another location, enter that location. |
+| Storage trigger region | Press **Enter** to keep `australia-southeast1`. |
 | Firestore trigger region | Press **Enter** to keep `australia-southeast1`. |
 
-The script then asks for any secrets it doesn't have yet. What you type is hidden. If you didn't upload the service account key in Step 3, paste its JSON when asked, press **Enter**, then press **Ctrl+D**.
+The script then asks for any secrets it doesn't have yet. The one-line secrets are hidden as you type. If you didn't upload the service account key in Step 3, paste its JSON when asked, press **Enter**, then press **Ctrl+D**. The pasted key shows on screen, so clear the terminal afterwards with `clear`.
 
 If you run the script again later, it skips any secret that already exists.
 
@@ -207,6 +207,8 @@ Then the script:
 8. Prints your backend address, its API docs address and your Research Portal address.
 
 It ends with **Deployment complete**. If the Cloud Functions step fails, it ends with **Deployment finished with errors** instead. On a brand-new project the first functions deploy can fail while Google finishes setting up permissions. Wait a few minutes and run the script again.
+
+If any other step fails, the script stops with an `[ERROR]` line that says what went wrong. Fix it and run the script again. Secrets you've already entered are kept.
 
 ### Step 5: Check it works
 
@@ -284,6 +286,7 @@ When it asks:
 
 - **Which environment:** choose **production**. This uses the released code from the `main` branch. (**staging** is AFHI's work in progress.)
 - **Cloud Functions region:** press **Enter** to keep `australia-southeast1`.
+- **Firebase Android App ID:** press **Enter** to skip. It's only needed for Firebase App Distribution.
 - **Build the Android app** and **build the WearOS app:** choose **No**, unless you are building the apps (see [Install the Apps](apps.qmd)).
 - **Start the Docker stack:** choose **Yes**.
 
