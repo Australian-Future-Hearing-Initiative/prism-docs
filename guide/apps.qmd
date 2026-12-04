@@ -1,0 +1,215 @@
+---
+title: "Install the Apps"
+format:
+  html:
+    toc: true
+    toc-depth: 3
+---
+
+Participants record with the PRISM **phone app**, and optionally the PRISM **watch app** on a Wear OS watch. PRISM isn't on Google Play. You build both apps on your own computer, then install them on participants' devices yourself or send participants the phone app to install.
+
+This page covers:
+
+- the tools you need to build the apps;
+- building them with the installer;
+- why both apps must share a package name and a signing key;
+- getting the phone app to participants, and updating it later;
+- installing the watch app over Wi-Fi;
+- Health Connect;
+- checking that invitation links open the app.
+
+## Before you start
+
+- [Deploy to Google Cloud](developer.qmd#deploy-to-google-cloud) first. The apps need its Cloud Functions to join a study, and its Firebase Hosting site for invitation links.
+- In your Firebase project, register the Android app and turn on Google sign-in ([Firebase Setup](firebase.qmd), Steps 9 and 13).
+- Have the files and keys the installer asks for ready, even if you only build the apps: the service account key, `google-services.json`, the Web API Key and your email settings ([Gather your credentials](developer.qmd#gather-your-credentials)).
+- The installer downloads PRISM's code from private GitHub repositories. On your computer, run `gh auth login` and answer **Yes** when it asks to authenticate Git, as in [Step 2](developer.qmd#step-2-sign-in-to-google-cloud-firebase-and-github) of the cloud deploy.
+
+## Tools you need
+
+Build the apps on a Mac or Linux computer, not in Cloud Shell. You need:
+
+| Tool | Version | Notes |
+|---|---|---|
+| [Flutter](https://docs.flutter.dev/install/archive) | **3.44.9** | Flutter 3.47 and newer refuse the phone app's build files. |
+| Java JDK | **17** | For example [Temurin 17](https://adoptium.net/temurin/releases/?version=17), or the JDK that comes with Android Studio. |
+| Android SDK | Platforms 34, 35 and 36, NDK `27.0.12077973`, CMake `3.22.1`, platform-tools | Install them with [Android Studio](https://developer.android.com/studio)'s SDK Manager. Platform-tools includes `adb`. |
+| Git, [GitHub CLI](https://cli.github.com/) and Python 3 | Any recent version | |
+
+Add platform-tools to your `PATH` so you can run `adb`. For example, on a Mac:
+
+```bash
+export PATH="$HOME/Library/Android/sdk/platform-tools:$PATH"
+```
+
+On Linux the folder is usually `~/Android/Sdk/platform-tools`.
+
+One way to get Flutter 3.44.9 without changing a Flutter you already have:
+
+```bash
+git clone --depth 1 --branch 3.44.9 https://github.com/flutter/flutter.git ~/flutter-3.44.9
+export PATH="$HOME/flutter-3.44.9/bin:$PATH"
+flutter --version
+```
+
+The `export` line only lasts for the current terminal window. Run it again in each new window before you run the installer.
+
+Then run `flutter doctor` and fix anything it reports under **Android toolchain**. In particular, accept the Android SDK licences with `flutter doctor --android-licenses`.
+
+## Build the apps
+
+From the `prism-setup` folder, run the installer:
+
+```bash
+bash install.sh
+```
+
+1. For **Which environment**, choose **production**.
+2. Give it your credentials when it asks ([Run locally](developer.qmd#run-locally-development-and-testing) explains each question).
+3. When it asks to build the Android app, choose **Yes**.
+4. The first time, the installer makes your app's **signing key** and shows its two fingerprints. It waits while you add them in Firebase and download `google-services.json` again ([Firebase Setup](firebase.qmd#fingerprints), Steps 19 and 20).
+5. When it asks how to distribute the APK, choose **Build only**.
+6. When it asks to build the WearOS app, choose **Yes**, then **Build only**.
+7. When it asks to start the Docker stack, choose **No**, unless you also want to run PRISM on this computer.
+
+The installer prints where each file is saved:
+
+| App | File |
+|---|---|
+| Phone | `prism-setup/prism-flutter-app/build/app/outputs/flutter-apk/app-release.apk` |
+| Watch | `prism-setup/prism-wearos-app/app/build/outputs/apk/release/app-release.apk` |
+
+Both files have the same name, so rename them before you share them, for example to `prism-phone.apk` and `prism-watch.apk`.
+
+The first build takes a while, because Gradle downloads what it needs.
+
+## Same package name and signing key for both apps
+
+Every Android app has a **package name**, such as `com.yourorg.prism`, and is **signed** with a key. PRISM depends on both:
+
+- The watch app can only talk to the phone app if both have the same package name and the same signing key.
+- Google sign-in works only for the key whose SHA-1 fingerprint you added in Firebase.
+- Invitation links open the app only for the key whose SHA-256 fingerprint you added.
+- Android installs an update only if it's signed with the same key as the installed app.
+
+The installer handles this for you. It takes the package name from your `google-services.json` and uses it for both apps, and it signs both apps with the same key.
+
+What you must do is **keep that key**. Back up these two files from the `prism-setup` folder somewhere safe and private:
+
+- `prism-flutter-app/android/app/android-prism-signing-keystore.prod.jks`
+- `prism-flutter-app/android/key.prod.properties` (the key's password)
+
+If you lose them, you can't update the apps on participants' devices. Participants would have to uninstall and reinstall, which deletes any recordings still on the phone. You'd also have to add the new key's fingerprints in Firebase.
+
+## Give the phone app to participants
+
+Installing an app from a file instead of Google Play is called **sideloading**. The phone must run Android 8 or newer. Health data needs Android 14 or newer ([see below](#health-connect)).
+
+### Share the file
+
+Upload the phone APK to a file share your institution allows, such as Google Drive or OneDrive. Share a link that lets participants download it. Put the link in your invitation email, or send it separately. PRISM's default invitation text has no download link.
+
+### Install it on the phone
+
+On the participant's phone:
+
+1. Open the link and download the APK.
+2. Tap the downloaded file. Android asks whether to allow installs from that app (for example Chrome or Drive). Tap **Settings**, turn on **Allow from this source**, and go back.
+3. Tap **Install**. If Google Play Protect warns that the app is from an unknown developer, tap **More details**, then **Install anyway**.
+4. Open the invitation email on the same phone and tap its link. It should open PRISM, not a web page. If it opens a web page, see [Check that invitation links open the app](#check-that-invitation-links-open-the-app).
+5. Sign in with Google, using the email address the invitation was sent to. Any other account can't join the study. Then allow the permissions PRISM asks for: microphone, notifications, display over other apps, and Health Connect if the study collects health data.
+
+You can also install it yourself with a USB cable and `adb` ([see below](#update-the-app)).
+
+### Update the app
+
+When you build a new version with the same signing key, install it over the old one. The participant stays signed in:
+
+- **Sideloaded:** the participant downloads the new APK, taps it and chooses **Update**.
+- **With adb:** connect the phone by USB, with **USB debugging** turned on in **Developer options**, and run:
+
+  ```bash
+  adb install -r prism-phone.apk
+  ```
+
+::: {.callout-warning}
+Don't use the installer's **Install on connected device** option on a phone that's already in a study. It uninstalls PRISM before installing the new build, which deletes the participant's sign-in and any recordings that haven't uploaded. Use **Build only** and `adb install -r` instead.
+:::
+
+## Install the watch app
+
+The watch app runs on Wear OS 4 or newer, for example on a Pixel Watch 2. Watches have no USB data connection, so you install the app over Wi-Fi with `adb`.
+
+Before you start:
+
+- Pair the watch with the participant's phone in the phone's watch app (for example the Pixel Watch app). PRISM's phone app must be installed on that phone.
+- Put your computer and the watch on the same Wi-Fi network. Some institutional networks block traffic between devices. If pairing fails, try a phone hotspot or a home network.
+
+### Turn on wireless debugging
+
+1. On the watch, open **Settings → System → About** (on some watches, **About → Versions**) and tap **Build number** seven times. **Developer options** appears in **Settings**.
+2. In **Developer options**, turn on **ADB debugging** and **Wireless debugging**.
+3. Tap **Wireless debugging → Pair new device**. The watch shows an IP address with a port, and a pairing code.
+
+### Pair, connect and install
+
+On your computer, pair with the address and code from the **Pair new device** screen:
+
+```bash
+adb pair 192.168.1.23:37101
+```
+
+Then connect, using the address and port shown on the main **Wireless debugging** screen. This port is different from the pairing port:
+
+```bash
+adb connect 192.168.1.23:41235
+```
+
+Check the watch is listed, then install:
+
+```bash
+adb devices
+adb -s 192.168.1.23:41235 install -r prism-watch.apk
+```
+
+Replace the addresses with the ones your watch shows. The installer's **Install on connected watch (ADB)** option also works once the watch is connected, but like the phone option it uninstalls first, so only use it on a new watch.
+
+When you're done, turn off **Wireless debugging** on the watch to save battery.
+
+### First run on the watch
+
+Open PRISM on the watch and tap **Start**. Allow the microphone and body sensors, then tap **Start** again. Allow body sensors **all the time**, then tap **Start** a third time. The app doesn't carry on by itself after each permission.
+
+The watch only receives the study settings while PRISM is open on it. Open PRISM on the watch before the participant starts a session on the phone. If the watch shows **Syncing config…**, keep PRISM open on both the phone and the watch until it finishes.
+
+## Health Connect
+
+If a study collects heart-rate variability or skin temperature, the phone app reads them from [Health Connect](https://support.google.com/android/answer/12201227), Android's store for health data. PRISM doesn't measure them itself. They're there only if another app, such as the watch's own companion app, saves them to Health Connect.
+
+- Health Connect is built into Android 14 and newer. On older phones the app shows **Please use Android 14+ for Health Data**, so give participants in these studies a phone with Android 14 or newer.
+- When the participant opens the recording screen of a study that collects health data, PRISM asks for access to the readings the study collects. The participant should allow all of them.
+- The participant can check or change this later in the phone's settings, under **Health Connect → App permissions → PRISM**. The exact path differs between phones.
+
+If the participant doesn't allow access, PRISM still records audio and ratings, but the health readings are missing.
+
+## Check that invitation links open the app
+
+Invitation links point to your Firebase Hosting site, `https://YOUR_PROJECT_ID.web.app/open?…`. Android opens such a link in PRISM only if the site confirms that your app may handle it. The site does this with a file called `assetlinks.json`. Firebase Hosting creates this file from the SHA-256 fingerprints you added in [Firebase Setup](firebase.qmd#fingerprints), Step 19.
+
+To check it:
+
+1. Open `https://YOUR_PROJECT_ID.web.app/.well-known/assetlinks.json` in a browser. It should list your package name, with the same SHA-256 fingerprint shown in Firebase under your Android app's **SHA certificate fingerprints**.
+2. On a phone with Android 12 or newer, with PRISM installed and connected by `adb`, run:
+
+   ```bash
+   adb shell pm get-app-links com.yourorg.prism
+   ```
+
+   Use your own package name. Your `.web.app` address should show as `verified`.
+3. Tap a real invitation link on that phone. It should open PRISM.
+
+If the file is missing your fingerprint, add it in Firebase and wait a few minutes. Then ask Android to check again:
+
+```bash
+adb shell pm verify-app-links --re-verify com.yourorg.prism
+```

@@ -13,7 +13,7 @@ The PRISM Research Portal is how researchers configure and run studies. It has t
 
 Both parts connect to your **Firebase** project for sign-in and data storage, so create it first with the [Firebase Setup](firebase.qmd) guide.
 
-Participants use the PRISM **Android** phone app and, optionally, the **Wear OS** watch app to collect data. See [Build the phone and watch apps](#build-the-phone-and-watch-apps) below, and the [Researcher Guide](user.qmd) for how to use them.
+Participants use the PRISM **Android** phone app and, optionally, the **Wear OS** watch app to collect data. See [Install the Apps](apps.qmd) for building them and getting them to participants, and the [Researcher Guide](user.qmd) for how to use them.
 
 ```{mermaid}
 flowchart TD
@@ -303,7 +303,7 @@ When it asks:
 - **Cloud Functions region:** press **Enter** to keep `australia-southeast1`.
 - **Firebase Android App ID:** press **Enter** to skip. It's only needed for Firebase App Distribution.
 - **Apply Firebase environment configuration:** choose **Yes** the first time.
-- **Build the Android app** and **build the WearOS app:** choose **No**, unless you are building the apps (see [below](#build-the-phone-and-watch-apps)).
+- **Build the Android app** and **build the WearOS app:** choose **No**, unless you are building the apps (see [Install the Apps](apps.qmd)).
 - **Start the Docker stack:** choose **Yes**.
 
 The installer builds the Docker containers, starts them, and opens the Research Portal at <http://localhost:3000>.
@@ -332,6 +332,4 @@ If you prefer to run and develop the services independently without Docker, foll
 
 ## Build the phone and watch apps
 
-You build the phone and watch apps on your own computer, not in Cloud Shell. Run `bash install.sh`, choose the same environment as above, and answer **Yes** when it asks to build the Android app and the WearOS app.
-
-The apps rely on the Cloud Functions and Firebase Hosting from [Deploy to Google Cloud](#deploy-to-google-cloud), so deploy first.
+You build the phone and watch apps on your own computer, not in Cloud Shell. The [Install the Apps](apps.qmd) page lists the tools you need and explains how to get the apps to participants.
