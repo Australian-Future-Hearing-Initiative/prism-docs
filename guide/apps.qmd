@@ -117,7 +117,7 @@ On the participant's phone:
 2. Tap the downloaded file. Android asks whether to allow installs from that app (for example Chrome or Drive). Tap **Settings**, turn on **Allow from this source**, and go back.
 3. Tap **Install**. If Google Play Protect warns that the app is from an unknown developer, tap **More details**, then **Install anyway**.
 4. Open the invitation email on the same phone and tap its link. It should open PRISM, not a web page. If it opens a web page, see [Check that invitation links open the app](#check-that-invitation-links-open-the-app).
-5. Sign in with Google, and allow the permissions PRISM asks for: microphone, notifications, display over other apps, and Health Connect if the study collects health data.
+5. Sign in with Google, using the email address the invitation was sent to. Any other account can't join the study. Then allow the permissions PRISM asks for: microphone, notifications, display over other apps, and Health Connect if the study collects health data.
 
 You can also install it yourself with a USB cable and `adb` ([see below](#update-the-app)).
 
