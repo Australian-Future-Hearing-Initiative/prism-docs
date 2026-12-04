@@ -242,7 +242,7 @@ Every Android app is signed with a key, and each key has **fingerprints**: short
 - **SHA-1**, so participants can sign in to the app with Google.
 - **SHA-256**, so participants' invitation links open the PRISM app rather than a web page.
 
-The PRISM installer creates your app's signing key the first time it builds the app, then shows both fingerprints and asks you to add them. Back up the key files the installer names: you need the same key to sign every future version of the app.
+The PRISM installer creates your app's signing key the first time it builds the app, then shows both fingerprints and asks you to add them. Back up the key files the installer names: you need the same key to sign every future version of the app. [Install the Apps](apps.qmd#same-package-name-and-signing-key-for-both-apps) lists them.
 
 ### Step 19: Add both fingerprints
 
