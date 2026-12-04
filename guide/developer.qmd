@@ -92,7 +92,7 @@ PRISM emails invitations to participants.
 2. [Add a sending domain](https://help.mailgun.com/hc/en-us/articles/32884702360603-Domain-Verification-Setup-Guide) and verify it. Create the domain in Mailgun's **US** region, because PRISM sends through Mailgun's US address.
 3. Save the API key and the domain name (for example `mg.example.org`).
 
-You need your own web domain and access to its DNS settings. Verification can take a while, so start early. The free tier sends up to 100 emails a day.
+Invitations are sent from `mail@` your sending domain, for example `mail@mg.example.org`. You need your own web domain and access to its DNS settings. Verification can take a while, so start early. The free tier sends up to 100 emails a day.
 
 **Gmail** works only when you [run locally](#run-locally-development-and-testing). The cloud deploy supports Mailgun only.
 
@@ -120,7 +120,7 @@ Check that you have:
 | `mailgun-api-key` | Your Mailgun API key. |
 | `mailgun-authorized-domain` | Your Mailgun sending domain, for example `mg.example.org`. |
 | `firebase-api-key` | Your Firebase **Web API Key**. |
-| `firebase-service-account-key` | The full contents of your service account key file. Open it in a text editor and copy everything. |
+| `firebase-service-account-key` | Your service account key file. The script reads it from a file (see [Step 3](#step-3-download-prism-setup)) or asks you to paste its contents. |
 
 ::: {.callout-note}
 The scripts and backend are set up for the `australia-southeast1` (Sydney) region. Create Firestore and Storage there, and keep the default region when the script asks. Other regions need extra changes that this guide doesn't cover yet.
@@ -161,6 +161,18 @@ gh repo clone Australian-Future-Hearing-Initiative/prism-setup -- --depth 1
 cd prism-setup
 ```
 
+To skip pasting the service account key later, upload it now. In Cloud Shell, click **More (⋮) → Upload** and choose your key file. It arrives in your home folder. Move it into `prism-setup` with the name the script looks for:
+
+```bash
+mv ~/YOUR_KEY_FILE.json ~/prism-setup/serviceAccountKey.prod.json
+```
+
+The script checks that the key belongs to your project before it uses it. Once the deploy has finished, delete the file from Cloud Shell, since the key is then stored in Secret Manager:
+
+```bash
+rm ~/prism-setup/serviceAccountKey.prod.json
+```
+
 ### Step 4: Run the deploy script
 
 ```bash
@@ -176,8 +188,10 @@ Answer the prompts:
 | GCP Region | Press **Enter** to keep `australia-southeast1`. |
 | Firebase Project ID | The same project ID again. |
 | Cloud Run service name | Press **Enter** to keep `prism-backend`. |
+| Storage trigger region | Press **Enter** to keep `australia-southeast1`. |
+| Firestore trigger region | Press **Enter** to keep `australia-southeast1`. |
 
-The script then asks for the five secrets. What you type is hidden. For the service account key, paste the JSON, press **Enter**, then press **Ctrl+D**.
+The script then asks for any secrets it doesn't have yet. The one-line secrets are hidden as you type. If you didn't upload the service account key in Step 3, paste its JSON when asked, press **Enter**, then press **Ctrl+D**. The pasted key shows on screen, so clear the terminal afterwards with `clear`.
 
 If you run the script again later, it skips any secret that already exists.
 
@@ -187,38 +201,16 @@ Then the script:
 2. Lets Cloud Run read the secrets, and lets Cloud Build deploy to Cloud Run.
 3. Saves the five secrets in Secret Manager.
 4. Builds the backend from `main` and deploys it to Cloud Run. It keeps only the 5 newest backend images, to limit storage costs.
-5. Installs Flutter in your Cloud Shell home folder (first run only), builds the Research Portal from `main` so it talks to your Cloud Run backend, and deploys it to Firebase Hosting.
-6. Installs Python 3.12 if needed and deploys the Cloud Functions.
-7. Prints your backend address, its API docs address and your Research Portal address.
+5. Deploys PRISM's Firestore and Storage **security rules**, which decide what the phone app may read and write, and the Firestore indexes.
+6. Installs Flutter 3.44.9 in your Cloud Shell home folder (first run only), builds the Research Portal from `main` so it talks to your Cloud Run backend, and deploys it to Firebase Hosting.
+7. Installs Python 3.12 if needed and deploys the Cloud Functions.
+8. Prints your backend address, its API docs address and your Research Portal address.
 
-::: {.callout-warning}
-If the Cloud Functions step fails, the script only prints a warning and still ends with **Deployment complete**. Look for `Cloud Functions deploy failed` or `skipping Cloud Functions deploy` in the output. If you see one, run the command it prints. On a brand-new project the first functions deploy can fail while Google finishes setting up permissions. Wait a few minutes and try again.
-:::
+It ends with **Deployment complete**. If the Cloud Functions step fails, it ends with **Deployment finished with errors** instead. On a brand-new project the first functions deploy can fail while Google finishes setting up permissions. Wait a few minutes and run the script again.
 
-### Step 5: Deploy the security rules
+If any other step fails, the script stops with an `[ERROR]` line that says what went wrong. Fix it and run the script again. Secrets you've already entered are kept.
 
-::: {.callout-important}
-`deploy_stack.sh` doesn't deploy the Firestore and Storage security rules yet, so do this step by hand.
-:::
-
-Security rules decide what the phone app may read and write. Until you deploy PRISM's rules, your project keeps the rules Firebase created. In production mode these block the phone app. In test mode they let anyone read and change your data.
-
-Right after the script finishes, in the same Cloud Shell session, run:
-
-```bash
-cd /tmp/prism-backend-deploy
-firebase deploy --only firestore,storage --project YOUR_PROJECT_ID
-```
-
-If Firebase asks whether Storage rules may read Firestore, answer **Yes**. The Storage rules check Firestore to confirm a participant has joined the study before accepting an upload.
-
-If Cloud Shell has restarted since the script ran, `/tmp/prism-backend-deploy` is gone. Download the backend again first:
-
-```bash
-gh repo clone Australian-Future-Hearing-Initiative/prism-flutter-backend /tmp/prism-backend-deploy -- --depth 1
-```
-
-### Step 6: Check it works
+### Step 5: Check it works
 
 1. Open `https://YOUR_PROJECT_ID.web.app`. Sign up as a researcher, click the link in the verification email, and log in. If the experiment list loads, the Research Portal, backend and Firestore are connected.
 2. Open the backend's API docs address that the script printed (it ends in `/docs`). The page should load.
@@ -226,7 +218,7 @@ gh repo clone Australian-Future-Hearing-Initiative/prism-flutter-backend /tmp/pr
 4. Open **Firestore → Rules** and **Storage → Rules**. They should show PRISM's rules, not the defaults. For example, the Storage rules mention `checkParticipantInFirestore`.
 5. Create a test experiment and invite yourself as a participant (see the [Researcher Guide](user.qmd)). The invitation email should arrive. This checks Mailgun.
 
-To test the full study flow, you also need the phone app. See [Build the phone and watch apps](#build-the-phone-and-watch-apps).
+To test the full study flow, you also need the phone app. See [Install the Apps](apps.qmd).
 
 ### Update to a newer version
 
@@ -238,7 +230,7 @@ git pull
 bash deploy_stack.sh
 ```
 
-Choose `2` (production) again. The script downloads the latest `main` code and redeploys everything. Your secrets are kept. Then repeat [Step 5](#step-5-deploy-the-security-rules), in case the rules changed.
+Choose `2` (production) again. The script downloads the latest `main` code and redeploys everything, including the security rules. Your secrets are kept.
 
 To change a secret, for example a mistyped Mailgun key: in the Google Cloud Console, open **Security → Secret Manager**, select the secret and add a **New version**. Then run `deploy_stack.sh` again so the backend uses it.
 
@@ -284,13 +276,6 @@ Save your Gmail address and the App Password. Gmail allows up to 100 emails a da
 
 ### 4. Run the installer
 
-::: {.callout-warning title="Known problems on the main branch"}
-The local path on `prism-setup`'s `main` branch has two known problems:
-
-- **The Research Portal can't reach the backend, so you can't log in.** A fix is on `prism-setup`'s `staging` branch. To use it, run `git switch staging` in the `prism-setup` folder before you run the installer. You can still choose **production** in the installer.
-- **Your email settings aren't saved on a first install.** After the installer finishes, open the `.env` file in the `prism-setup` folder. If `MAILGUN_API_KEY` and `MAILGUN_AUTHORIZED_DOMAIN` (or, for Gmail, `MAIL_USERNAME`, `MAIL_FROM` and `MAIL_PASSWORD`) are empty, fill them in. Then run `docker compose down` and `docker compose up -d`.
-:::
-
 Run the install script from the `prism-setup` folder:
 
 ```bash
@@ -302,7 +287,6 @@ When it asks:
 - **Which environment:** choose **production**. This uses the released code from the `main` branch. (**staging** is AFHI's work in progress.)
 - **Cloud Functions region:** press **Enter** to keep `australia-southeast1`.
 - **Firebase Android App ID:** press **Enter** to skip. It's only needed for Firebase App Distribution.
-- **Apply Firebase environment configuration:** choose **Yes** the first time.
 - **Build the Android app** and **build the WearOS app:** choose **No**, unless you are building the apps (see [Install the Apps](apps.qmd)).
 - **Start the Docker stack:** choose **Yes**.
 
