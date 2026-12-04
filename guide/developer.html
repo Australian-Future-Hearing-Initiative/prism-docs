@@ -83,9 +83,9 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <link href="../site_libs/quarto-html/quarto-syntax-highlighting-63b5708e65d6cd79cd7618c58d0c21e7.css" rel="stylesheet" class="quarto-color-scheme-extra" id="quarto-text-highlighting-styles">
 <script src="../site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="../site_libs/bootstrap/bootstrap-7ef12dc100313fe6f1b66ebfa596ff0c.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
-<link href="../site_libs/bootstrap/bootstrap-dark-04fa12be3dc9d2da0ea94ec4c35397ef.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
-<link href="../site_libs/bootstrap/bootstrap-7ef12dc100313fe6f1b66ebfa596ff0c.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
+<link href="../site_libs/bootstrap/bootstrap-7fcd236eef5f9d397285a095ba937a2d.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
+<link href="../site_libs/bootstrap/bootstrap-dark-94c04307d1a834c9f022ff8a138b09b3.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
+<link href="../site_libs/bootstrap/bootstrap-7fcd236eef5f9d397285a095ba937a2d.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "location": "navbar",
   "copy-button": false,
@@ -363,15 +363,35 @@ gtag('config', 'G-XXXXXXXX', { 'anonymize_ip': true});
     <h2 id="toc-title">On this page</h2>
    
   <ul>
-  <li><a href="#unified-setup-via-docker" id="toc-unified-setup-via-docker" class="nav-link active" data-scroll-target="#unified-setup-via-docker">Unified Setup via Docker</a>
+  <li><a href="#which-path-do-i-need" id="toc-which-path-do-i-need" class="nav-link active" data-scroll-target="#which-path-do-i-need">Which path do I need?</a></li>
+  <li><a href="#before-you-start" id="toc-before-you-start" class="nav-link" data-scroll-target="#before-you-start">Before you start</a>
+  <ul class="collapse">
+  <li><a href="#access-to-the-prism-code" id="toc-access-to-the-prism-code" class="nav-link" data-scroll-target="#access-to-the-prism-code">Access to the PRISM code</a></li>
+  <li><a href="#a-firebase-project" id="toc-a-firebase-project" class="nav-link" data-scroll-target="#a-firebase-project">A Firebase project</a></li>
+  <li><a href="#firebase-service-account-key" id="toc-firebase-service-account-key" class="nav-link" data-scroll-target="#firebase-service-account-key">Firebase Service Account Key</a></li>
+  <li><a href="#email" id="toc-email" class="nav-link" data-scroll-target="#email">Email</a></li>
+  </ul></li>
+  <li><a href="#deploy-to-google-cloud" id="toc-deploy-to-google-cloud" class="nav-link" data-scroll-target="#deploy-to-google-cloud">Deploy to Google Cloud</a>
+  <ul class="collapse">
+  <li><a href="#before-you-deploy" id="toc-before-you-deploy" class="nav-link" data-scroll-target="#before-you-deploy">Before you deploy</a></li>
+  <li><a href="#step-1-open-cloud-shell" id="toc-step-1-open-cloud-shell" class="nav-link" data-scroll-target="#step-1-open-cloud-shell">Step 1: Open Cloud Shell</a></li>
+  <li><a href="#step-2-sign-in-to-google-cloud-firebase-and-github" id="toc-step-2-sign-in-to-google-cloud-firebase-and-github" class="nav-link" data-scroll-target="#step-2-sign-in-to-google-cloud-firebase-and-github">Step 2: Sign in to Google Cloud, Firebase and GitHub</a></li>
+  <li><a href="#step-3-download-prism-setup" id="toc-step-3-download-prism-setup" class="nav-link" data-scroll-target="#step-3-download-prism-setup">Step 3: Download <code>prism-setup</code></a></li>
+  <li><a href="#step-4-run-the-deploy-script" id="toc-step-4-run-the-deploy-script" class="nav-link" data-scroll-target="#step-4-run-the-deploy-script">Step 4: Run the deploy script</a></li>
+  <li><a href="#step-5-deploy-the-security-rules" id="toc-step-5-deploy-the-security-rules" class="nav-link" data-scroll-target="#step-5-deploy-the-security-rules">Step 5: Deploy the security rules</a></li>
+  <li><a href="#step-6-check-it-works" id="toc-step-6-check-it-works" class="nav-link" data-scroll-target="#step-6-check-it-works">Step 6: Check it works</a></li>
+  <li><a href="#update-to-a-newer-version" id="toc-update-to-a-newer-version" class="nav-link" data-scroll-target="#update-to-a-newer-version">Update to a newer version</a></li>
+  </ul></li>
+  <li><a href="#run-locally-development-and-testing" id="toc-run-locally-development-and-testing" class="nav-link" data-scroll-target="#run-locally-development-and-testing">Run locally (development and testing)</a>
   <ul class="collapse">
   <li><a href="#prerequisites" id="toc-prerequisites" class="nav-link" data-scroll-target="#prerequisites">1. Prerequisites</a></li>
-  <li><a href="#clone-the-repository" id="toc-clone-the-repository" class="nav-link" data-scroll-target="#clone-the-repository">2.Clone the repository</a></li>
+  <li><a href="#clone-the-repository" id="toc-clone-the-repository" class="nav-link" data-scroll-target="#clone-the-repository">2. Clone the repository</a></li>
   <li><a href="#gather-your-credentials" id="toc-gather-your-credentials" class="nav-link" data-scroll-target="#gather-your-credentials">3. Gather your credentials</a></li>
   <li><a href="#run-the-installer" id="toc-run-the-installer" class="nav-link" data-scroll-target="#run-the-installer">4. Run the installer</a></li>
-  <li><a href="#deploy-to-production" id="toc-deploy-to-production" class="nav-link" data-scroll-target="#deploy-to-production">5. Deploy to production</a></li>
+  <li><a href="#stop-and-start" id="toc-stop-and-start" class="nav-link" data-scroll-target="#stop-and-start">5. Stop and start</a></li>
+  <li><a href="#without-docker" id="toc-without-docker" class="nav-link" data-scroll-target="#without-docker">Without Docker</a></li>
   </ul></li>
-  <li><a href="#manual-setup" id="toc-manual-setup" class="nav-link" data-scroll-target="#manual-setup">Manual Setup</a></li>
+  <li><a href="#build-the-phone-and-watch-apps" id="toc-build-the-phone-and-watch-apps" class="nav-link" data-scroll-target="#build-the-phone-and-watch-apps">Build the phone and watch apps</a></li>
   </ul>
 <div class="toc-actions"><ul><li><a href="https://github.com/Australian-Future-Hearing-Initiative/prism-docs/edit/main/guide/developer.qmd" class="toc-action"><i class="bi bi-github"></i>Edit this page</a></li></ul></div></nav>
     </div>
@@ -398,13 +418,13 @@ gtag('config', 'G-XXXXXXXX', { 'anonymize_ip': true});
 </header>
 
 
-<p>The PRISM Research Portal is how researchers can configure and run studies. This guide provides instructions on how to set up the PRISM Research Portal locally for development or deployment. The PRISM Research Portal is split into two main components:</p>
+<p>The PRISM Research Portal is how researchers configure and run studies. It has two main parts:</p>
 <ol type="1">
 <li><strong>Backend Server (FastAPI)</strong>: A Python-based REST API that communicates with Firebase Auth, Firestore, and handles data storage/exports.</li>
 <li><strong>Frontend (Flutter)</strong>: A web-based user interface used by researchers to manage experiments and view participant session data.</li>
 </ol>
-<p>Both components connect to the same <strong>Firebase</strong> project for authentication and database storage, which must be created before starting the setup.</p>
-<p>Additionally, an <strong>Android</strong> mobile and <strong>WearOS</strong> app exists to collect data from participants. Documentation on <em>building</em> the PRISM Android mobile and WearOS app can be found in the <a href="https://github.com/Australian-Future-Hearing-Initiative/prism-flutter-app">GitHub Repo</a>, documentation on <em>using</em> the app can be found in the <a href="../guide/user.html">Researcher Guide</a>.</p>
+<p>Both parts connect to your <strong>Firebase</strong> project for sign-in and data storage, so create it first with the <a href="../guide/firebase.html">Firebase Setup</a> guide.</p>
+<p>Participants use the PRISM <strong>Android</strong> phone app and, optionally, the <strong>Wear OS</strong> watch app to collect data. See <a href="#build-the-phone-and-watch-apps">Build the phone and watch apps</a> below, and the <a href="../guide/user.html">Researcher Guide</a> for how to use them.</p>
 <div class="cell" data-layout-align="default">
 <div class="cell-output-display">
 <div>
@@ -413,7 +433,7 @@ gtag('config', 'G-XXXXXXXX', { 'anonymize_ip': true});
 
 <pre class="mermaid mermaid-js">flowchart TD
     n1@{ label: "Firebase" }
-    
+
     subgraph s1["Research Portal"]
         n2@{ label: "Backend" }
     n3@{ label: "Frontend" }
@@ -425,10 +445,10 @@ gtag('config', 'G-XXXXXXXX', { 'anonymize_ip': true});
     n5@{ label: "WearOS" }
     n4 --&gt; n5
     end
-    
+
     n1 &lt;--&gt; s1
   n1 &lt;--&gt; s2
-  
+
   style n1 fill:#D2E3FC
   style s1 fill:#CEEAD6
   style s2 fill:#CEEAD6
@@ -436,95 +456,391 @@ gtag('config', 'G-XXXXXXXX', { 'anonymize_ip': true});
   style n3 fill:#FEEFC3
   style n4 fill:#FEEFC3
   style n5 fill:#FEEFC3
-  
+
 </pre>
 </div>
 <p></p></figure><p></p>
 </div>
 </div>
 </div>
-<p>For most users we recommend using the <strong>Unified Setup via Docker</strong>. It is the most reliable way to run the PRISM Research Portal (both frontend and backend) without manually configuring installation options.</p>
-<p>You likely want to use the <strong>Manual Setup</strong> only if:</p>
+<section id="which-path-do-i-need" class="level2">
+<h2 class="anchored" data-anchor-id="which-path-do-i-need">Which path do I need?</h2>
+<p>There are two ways to run the Research Portal. For a real study, deploy to Google Cloud.</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr class="header">
+<th></th>
+<th>Run locally</th>
+<th>Deploy to Google Cloud</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><strong>Use it for</strong></td>
+<td>Development and testing</td>
+<td>A real study</td>
+</tr>
+<tr class="even">
+<td><strong>Where it runs</strong></td>
+<td>Your computer, in Docker</td>
+<td>Google Cloud: Cloud Run, Firebase Hosting and Cloud Functions</td>
+</tr>
+<tr class="odd">
+<td><strong>When it’s available</strong></td>
+<td>Only while your computer and Docker are running</td>
+<td>Always on</td>
+</tr>
+<tr class="even">
+<td><strong>Research Portal address</strong></td>
+<td><code>http://localhost:3000</code>, on your computer only</td>
+<td><code>https://YOUR_PROJECT_ID.web.app</code>, from anywhere</td>
+</tr>
+<tr class="odd">
+<td><strong>Sets up what the phone app needs</strong></td>
+<td>No</td>
+<td>Yes (Cloud Functions and Firebase Hosting)</td>
+</tr>
+<tr class="even">
+<td><strong>Email for invites</strong></td>
+<td>Mailgun or Gmail</td>
+<td>Mailgun only</td>
+</tr>
+<tr class="odd">
+<td><strong>You run</strong></td>
+<td><code>install.sh</code> on your computer</td>
+<td><code>deploy_stack.sh</code> in Google Cloud Shell, in your browser</td>
+</tr>
+</tbody>
+</table>
+<p>Both paths use your Firebase project for accounts and data. Running locally doesn’t keep study data on your computer. It only changes where the backend and Research Portal run.</p>
+</section>
+<section id="before-you-start" class="level2">
+<h2 class="anchored" data-anchor-id="before-you-start">Before you start</h2>
+<p>You need these for either path.</p>
+<section id="access-to-the-prism-code" class="level3">
+<h3 class="anchored" data-anchor-id="access-to-the-prism-code">Access to the PRISM code</h3>
+<p>The setup scripts download PRISM’s code from GitHub. These repositories are private, so you need a GitHub account that AFHI has given access to.</p>
+</section>
+<section id="a-firebase-project" class="level3">
+<h3 class="anchored" data-anchor-id="a-firebase-project">A Firebase project</h3>
+<p>Follow the <a href="../guide/firebase.html">Firebase Setup</a> guide first. You will need your <strong>Web API Key</strong> from that guide.</p>
+</section>
+<section id="firebase-service-account-key" class="level3">
+<h3 class="anchored" data-anchor-id="firebase-service-account-key">Firebase Service Account Key</h3>
+<p>The backend uses this key to read and write your Firebase data.</p>
+<p>From the Firebase Console in your project: <strong>Settings → Service accounts</strong>. Select the <strong>Firebase Admin SDK</strong> section and click <strong>Generate new private key</strong>. A JSON file downloads.</p>
+<div class="callout callout-style-default callout-warning callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Warning
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>This key gives full access to all study data. Keep it private and never commit it to Git.</p>
+</div>
+</div>
+</section>
+<section id="email" class="level3">
+<h3 class="anchored" data-anchor-id="email">Email</h3>
+<p>PRISM emails invitations to participants.</p>
+<p><strong>Mailgun</strong> works for both paths:</p>
+<ol type="1">
+<li>Sign up at <a href="https://www.mailgun.com/" class="uri">https://www.mailgun.com/</a>.</li>
+<li><a href="https://help.mailgun.com/hc/en-us/articles/32884702360603-Domain-Verification-Setup-Guide">Add a sending domain</a> and verify it. Create the domain in Mailgun’s <strong>US</strong> region, because PRISM sends through Mailgun’s US address.</li>
+<li>Save the API key and the domain name (for example <code>mg.example.org</code>).</li>
+</ol>
+<p>You need your own web domain and access to its DNS settings. Verification can take a while, so start early. The free tier sends up to 100 emails a day.</p>
+<p><strong>Gmail</strong> works only when you <a href="#run-locally-development-and-testing">run locally</a>. The cloud deploy supports Mailgun only.</p>
+</section>
+</section>
+<section id="deploy-to-google-cloud" class="level2">
+<h2 class="anchored" data-anchor-id="deploy-to-google-cloud">Deploy to Google Cloud</h2>
+<p>The <code>deploy_stack.sh</code> script in <a href="https://github.com/Australian-Future-Hearing-Initiative/prism-setup"><code>prism-setup</code></a> puts PRISM into your own Google Cloud project, the one behind your Firebase project. It deploys three parts:</p>
 <ul>
-<li>You are a developer planning to modify the backend code or the Flutter frontend web app code directly.</li>
-<li>You need to run and debug a specific service locally outside of a Docker container environment.</li>
+<li><strong>Backend</strong> to <strong>Cloud Run</strong>, a Google service that runs it on demand.</li>
+<li><strong>Research Portal</strong> to <strong>Firebase Hosting</strong>, at <code>https://YOUR_PROJECT_ID.web.app</code>.</li>
+<li><strong>Cloud Functions</strong>, which the phone app uses to join a study, and which record each upload so it shows in the Research Portal.</li>
 </ul>
-<section id="unified-setup-via-docker" class="level2">
-<h2 class="anchored" data-anchor-id="unified-setup-via-docker">Unified Setup via Docker</h2>
-<p>The easiest way to install and run both the PRISM Research Portal Backend and Frontend is via the <a href="https://github.com/Australian-Future-Hearing-Initiative/prism-setup"><code>prism-setup</code> repository</a> which uses Docker Compose. These instructions are detailed here.</p>
+<p>You run the script in <strong>Google Cloud Shell</strong>, a terminal in your web browser with the tools already installed. You don’t need Docker. The first run takes about 15 minutes.</p>
+<section id="before-you-deploy" class="level3">
+<h3 class="anchored" data-anchor-id="before-you-deploy">Before you deploy</h3>
+<p>Check that you have:</p>
+<ul>
+<li>A Firebase project on the <strong>Blaze</strong> plan, with <strong>Authentication</strong>, <strong>Firestore</strong>, <strong>Storage</strong> and <strong>Hosting</strong> set up (see <a href="../guide/firebase.html">Firebase Setup</a>). For Hosting, click <strong>Get started</strong> once in the Firebase Console. The first deploy fails without it.</li>
+<li>A Google account that is an <strong>Owner</strong> of the project. Whoever created the Firebase project is one.</li>
+<li>These five values, which the script stores as secrets in Google Cloud Secret Manager:</li>
+</ul>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 50%">
+<col style="width: 50%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Secret</th>
+<th>What to paste</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>jwt-secret</code></td>
+<td>A long random string. Make one in Cloud Shell with <code>openssl rand -hex 32</code>.</td>
+</tr>
+<tr class="even">
+<td><code>mailgun-api-key</code></td>
+<td>Your Mailgun API key.</td>
+</tr>
+<tr class="odd">
+<td><code>mailgun-authorized-domain</code></td>
+<td>Your Mailgun sending domain, for example <code>mg.example.org</code>.</td>
+</tr>
+<tr class="even">
+<td><code>firebase-api-key</code></td>
+<td>Your Firebase <strong>Web API Key</strong>.</td>
+</tr>
+<tr class="odd">
+<td><code>firebase-service-account-key</code></td>
+<td>The full contents of your service account key file. Open it in a text editor and copy everything.</td>
+</tr>
+</tbody>
+</table>
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Note
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>The scripts and backend are set up for the <code>australia-southeast1</code> (Sydney) region. Create Firestore and Storage there, and keep the default region when the script asks. Other regions need extra changes that this guide doesn’t cover yet.</p>
+</div>
+</div>
+</section>
+<section id="step-1-open-cloud-shell" class="level3">
+<h3 class="anchored" data-anchor-id="step-1-open-cloud-shell">Step 1: Open Cloud Shell</h3>
+<p>Go to <a href="https://shell.cloud.google.com" class="uri">https://shell.cloud.google.com</a> and sign in with your Owner account.</p>
+<p>Cloud Shell closes after an hour without activity. Your home folder is kept, but other files (such as anything in <code>/tmp</code>) are lost.</p>
+</section>
+<section id="step-2-sign-in-to-google-cloud-firebase-and-github" class="level3">
+<h3 class="anchored" data-anchor-id="step-2-sign-in-to-google-cloud-firebase-and-github">Step 2: Sign in to Google Cloud, Firebase and GitHub</h3>
+<p>Run these three commands. You need to do this once per Cloud Shell session.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="ex">gcloud</span> auth login</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>Sign in with your Owner account.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="ex">firebase</span> login <span class="at">--no-localhost</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>Open the link it prints, sign in, and paste the code back into Cloud Shell.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb3"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="ex">gh</span> auth login</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>Choose <strong>GitHub.com → HTTPS → Login with a web browser</strong>. When asked whether to authenticate Git with your GitHub credentials, answer <strong>Yes</strong>, because the script uses Git to download PRISM’s code.</p>
+</section>
+<section id="step-3-download-prism-setup" class="level3">
+<h3 class="anchored" data-anchor-id="step-3-download-prism-setup">Step 3: Download <code>prism-setup</code></h3>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb4"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="ex">gh</span> repo clone Australian-Future-Hearing-Initiative/prism-setup <span class="at">--</span> <span class="at">--depth</span> 1</span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> prism-setup</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</section>
+<section id="step-4-run-the-deploy-script" class="level3">
+<h3 class="anchored" data-anchor-id="step-4-run-the-deploy-script">Step 4: Run the deploy script</h3>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb5"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="fu">bash</span> deploy_stack.sh</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>Answer the prompts:</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 50%">
+<col style="width: 50%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Prompt</th>
+<th>What to enter</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Which environment</td>
+<td><code>2</code> (<strong>production</strong>). This deploys the released code from the <code>main</code> branch. (<code>1</code> deploys <code>staging</code>, AFHI’s work in progress.)</td>
+</tr>
+<tr class="even">
+<td>GCP Project ID</td>
+<td>Your Firebase project ID, for example <code>prism-mylab-1a2b3</code>. Find it in the Firebase Console under <strong>Settings → General</strong>.</td>
+</tr>
+<tr class="odd">
+<td>GCP Region</td>
+<td>Press <strong>Enter</strong> to keep <code>australia-southeast1</code>.</td>
+</tr>
+<tr class="even">
+<td>Firebase Project ID</td>
+<td>The same project ID again.</td>
+</tr>
+<tr class="odd">
+<td>Cloud Run service name</td>
+<td>Press <strong>Enter</strong> to keep <code>prism-backend</code>.</td>
+</tr>
+</tbody>
+</table>
+<p>The script then asks for the five secrets. What you type is hidden. For the service account key, paste the JSON, press <strong>Enter</strong>, then press <strong>Ctrl+D</strong>.</p>
+<p>If you run the script again later, it skips any secret that already exists.</p>
+<p>Then the script:</p>
+<ol type="1">
+<li>Turns on the Google Cloud services it needs: Cloud Run, Artifact Registry, Secret Manager and Cloud Build.</li>
+<li>Lets Cloud Run read the secrets, and lets Cloud Build deploy to Cloud Run.</li>
+<li>Saves the five secrets in Secret Manager.</li>
+<li>Builds the backend from <code>main</code> and deploys it to Cloud Run. It keeps only the 5 newest backend images, to limit storage costs.</li>
+<li>Installs Flutter in your Cloud Shell home folder (first run only), builds the Research Portal from <code>main</code> so it talks to your Cloud Run backend, and deploys it to Firebase Hosting.</li>
+<li>Installs Python 3.12 if needed and deploys the Cloud Functions.</li>
+<li>Prints your backend address, its API docs address and your Research Portal address.</li>
+</ol>
+<div class="callout callout-style-default callout-warning callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Warning
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>If the Cloud Functions step fails, the script only prints a warning and still ends with <strong>Deployment complete</strong>. Look for <code>Cloud Functions deploy failed</code> or <code>skipping Cloud Functions deploy</code> in the output. If you see one, run the command it prints. On a brand-new project the first functions deploy can fail while Google finishes setting up permissions. Wait a few minutes and try again.</p>
+</div>
+</div>
+</section>
+<section id="step-5-deploy-the-security-rules" class="level3">
+<h3 class="anchored" data-anchor-id="step-5-deploy-the-security-rules">Step 5: Deploy the security rules</h3>
+<div class="callout callout-style-default callout-important callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Important
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p><code>deploy_stack.sh</code> doesn’t deploy the Firestore and Storage security rules yet, so do this step by hand.</p>
+</div>
+</div>
+<p>Security rules decide what the phone app may read and write. Until you deploy PRISM’s rules, your project keeps the rules Firebase created. In production mode these block the phone app. In test mode they let anyone read and change your data.</p>
+<p>Right after the script finishes, in the same Cloud Shell session, run:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb6"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> /tmp/prism-backend-deploy</span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a><span class="ex">firebase</span> deploy <span class="at">--only</span> firestore,storage <span class="at">--project</span> YOUR_PROJECT_ID</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>If Firebase asks whether Storage rules may read Firestore, answer <strong>Yes</strong>. The Storage rules check Firestore to confirm a participant has joined the study before accepting an upload.</p>
+<p>If Cloud Shell has restarted since the script ran, <code>/tmp/prism-backend-deploy</code> is gone. Download the backend again first:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb7"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="ex">gh</span> repo clone Australian-Future-Hearing-Initiative/prism-flutter-backend /tmp/prism-backend-deploy <span class="at">--</span> <span class="at">--depth</span> 1</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</section>
+<section id="step-6-check-it-works" class="level3">
+<h3 class="anchored" data-anchor-id="step-6-check-it-works">Step 6: Check it works</h3>
+<ol type="1">
+<li>Open <code>https://YOUR_PROJECT_ID.web.app</code>. Sign up as a researcher, click the link in the verification email, and log in. If the experiment list loads, the Research Portal, backend and Firestore are connected.</li>
+<li>Open the backend’s API docs address that the script printed (it ends in <code>/docs</code>). The page should load.</li>
+<li>In the Firebase Console, open <strong>Functions</strong>. You should see six functions: <code>accept_invite</code>, <code>verify_invite</code>, <code>get_experiment_config</code>, <code>mirror_storage_to_firestore</code>, <code>delete_storage_from_firestore</code> and <code>cleanup_storage_on_response_delete</code>.</li>
+<li>Open <strong>Firestore → Rules</strong> and <strong>Storage → Rules</strong>. They should show PRISM’s rules, not the defaults. For example, the Storage rules mention <code>checkParticipantInFirestore</code>.</li>
+<li>Create a test experiment and invite yourself as a participant (see the <a href="../guide/user.html">Researcher Guide</a>). The invitation email should arrive. This checks Mailgun.</li>
+</ol>
+<p>To test the full study flow, you also need the phone app. See <a href="#build-the-phone-and-watch-apps">Build the phone and watch apps</a>.</p>
+</section>
+<section id="update-to-a-newer-version" class="level3">
+<h3 class="anchored" data-anchor-id="update-to-a-newer-version">Update to a newer version</h3>
+<p>In Cloud Shell, sign in again (Step 2) if the session restarted, then run:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb8"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> prism-setup</span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a><span class="fu">git</span> pull</span>
+<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a><span class="fu">bash</span> deploy_stack.sh</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>Choose <code>2</code> (production) again. The script downloads the latest <code>main</code> code and redeploys everything. Your secrets are kept. Then repeat <a href="#step-5-deploy-the-security-rules">Step 5</a>, in case the rules changed.</p>
+<p>To change a secret, for example a mistyped Mailgun key: in the Google Cloud Console, open <strong>Security → Secret Manager</strong>, select the secret and add a <strong>New version</strong>. Then run <code>deploy_stack.sh</code> again so the backend uses it.</p>
+</section>
+</section>
+<section id="run-locally-development-and-testing" class="level2">
+<h2 class="anchored" data-anchor-id="run-locally-development-and-testing">Run locally (development and testing)</h2>
+<p>This path runs the backend and Research Portal in Docker on your own computer, using the <code>install.sh</code> script in <a href="https://github.com/Australian-Future-Hearing-Initiative/prism-setup"><code>prism-setup</code></a>. Use it to try PRISM or to work on its code.</p>
+<p>It stops when you stop Docker or turn off your computer. It doesn’t deploy the Cloud Functions or Firebase Hosting that the phone app and invitation links need. For a real study, <a href="#deploy-to-google-cloud">deploy to Google Cloud</a>.</p>
 <section id="prerequisites" class="level3">
 <h3 class="anchored" data-anchor-id="prerequisites">1. Prerequisites</h3>
 <p>Ensure the following are installed and running:</p>
 <ul>
 <li><a href="https://www.docker.com/products/docker-desktop/"><strong>Docker Desktop</strong></a> - must be installed and <strong>running</strong>!</li>
 <li><a href="https://git-scm.com/download/win"><strong>Git</strong> for Windows</a>, or for Mac and Linux git is pre-installed.</li>
-<li><a href="https://www.mailgun.com/">A <strong>Mailgun</strong> account</a> or a <a href="https://myaccount.google.com/apppasswords"><strong>Gmail</strong> account</a> for sending emails.</li>
-<li><a href="https://console.firebase.google.com/">A <strong>Firebase</strong> project</a> with paid usage enabled. See the <a href="../guide/firebase.html">Firebase Setup</a> guide.</li>
+<li><strong>Python 3</strong>, which the installer uses to check your files.</li>
+<li>Everything in <a href="#before-you-start">Before you start</a>.</li>
 </ul>
 </section>
 <section id="clone-the-repository" class="level3">
-<h3 class="anchored" data-anchor-id="clone-the-repository">2.Clone the repository</h3>
+<h3 class="anchored" data-anchor-id="clone-the-repository">2. Clone the repository</h3>
 <p>Execute the following commands in your terminal to download the repository and move into the folder:</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="fu">git</span> clone https://github.com/Australian-Future-Hearing-Initiative/prism-setup.git</span>
-<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> prism-setup</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb9"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="fu">git</span> clone https://github.com/Australian-Future-Hearing-Initiative/prism-setup.git</span>
+<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> prism-setup</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </section>
 <section id="gather-your-credentials" class="level3">
 <h3 class="anchored" data-anchor-id="gather-your-credentials">3. Gather your credentials</h3>
-<p>Before running the installer, have the following ready — the script will prompt you for each one.</p>
-<section id="firebase-web-api-key" class="level4">
-<h4 class="anchored" data-anchor-id="firebase-web-api-key">Firebase Web API Key</h4>
-<p>From the Firebase Console in your project (e.g.&nbsp;<strong>PrismData</strong>): <strong>Settings → General</strong></p>
-<p>Scroll down to <strong>Your apps → Web apps → prism (web) → Config → apiKey</strong> and save it.</p>
-</section>
-<section id="firebase-service-account-key" class="level4">
-<h4 class="anchored" data-anchor-id="firebase-service-account-key">Firebase Service Account Key</h4>
-<p>From the Firebase Console in your project (e.g.&nbsp;<strong>PrismData</strong>): <strong>Settings → Service accounts</strong></p>
-<p>Select the <strong>Firebase Admin SDK</strong> section and click <strong>Generate new private key</strong>.</p>
-<p>Rename the downloaded file to <code>serviceAccountKey.json</code> and place it in the root of the <code>prism-setup</code> folder.</p>
-</section>
-<section id="email-settings" class="level4">
-<h4 class="anchored" data-anchor-id="email-settings">Email Settings</h4>
-<p><strong>Option 1: Mailgun</strong></p>
-<ol type="1">
-<li>Sign up for a free account at https://www.mailgun.com/</li>
-<li>Follow the instructions to <a href="https://help.mailgun.com/hc/en-us/articles/32884702360603-Domain-Verification-Setup-Guide">add a domain</a> and verify your email address.</li>
-<li>Save the API key and domain name — the setup prompt will ask for them.</li>
-</ol>
-<blockquote class="blockquote">
-<p>The free-tier is capable of sending 100 emails per day, reasonably priced paid-tiers increase this substantially. <strong>Note:</strong> You must have a web domain hosted somewhere to use this service.</p>
-</blockquote>
-<p><strong>Option 2: Gmail SMTP</strong></p>
-<p>Enable 2-Step Verification, then generate an App Password:</p>
+<p>The installer asks for each of these:</p>
+<ul>
+<li>Your <strong>Firebase Service Account Key</strong> file (see <a href="#firebase-service-account-key">Before you start</a>). Drag it into the terminal window when asked.</li>
+<li>Your Android app’s <strong><code>google-services.json</code></strong> file (see <a href="../guide/firebase.html">Firebase Setup</a>).</li>
+<li>Your Firebase <strong>Web API Key</strong>.</li>
+<li>Your email settings: Mailgun (see <a href="#email">Email</a>) or Gmail.</li>
+</ul>
+<p>To use <strong>Gmail</strong>, turn on 2-Step Verification, then make an App Password:</p>
 <ul>
 <li><a href="https://myaccount.google.com/security">Google Account</a> → Security → 2-Step Verification → ON</li>
-<li><a href="https://myaccount.google.com/apppasswords">App passwords</a> → create a new app (<code>PRISM</code>) → copy the 16-char code</li>
+<li><a href="https://myaccount.google.com/apppasswords">App passwords</a> → create a new app (<code>PRISM</code>) → copy the 16-character code</li>
 </ul>
-<p>Save your Gmail address and the 16-char App Password — the setup prompt will ask for them.</p>
-<blockquote class="blockquote">
-<p>Gmail allows up to 100 emails per day, but can’t easily be changed.</p>
-</blockquote>
-</section>
+<p>Save your Gmail address and the App Password. Gmail allows up to 100 emails a day, and you can’t easily raise this.</p>
 </section>
 <section id="run-the-installer" class="level3">
 <h3 class="anchored" data-anchor-id="run-the-installer">4. Run the installer</h3>
-<p>Execute the install script from the <code>prism-setup</code> directory. Follow the prompts to enter your credentials. The script will build the Docker containers and start the PRISM Research Portal automatically:</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="fu">bash</span> install.sh</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="callout callout-style-default callout-warning callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Warning</span>Known problems on the main branch
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>The local path on <code>prism-setup</code>’s <code>main</code> branch has two known problems:</p>
+<ul>
+<li><strong>The Research Portal can’t reach the backend, so you can’t log in.</strong> A fix is on <code>prism-setup</code>’s <code>staging</code> branch. To use it, run <code>git switch staging</code> in the <code>prism-setup</code> folder before you run the installer. You can still choose <strong>production</strong> in the installer.</li>
+<li><strong>Your email settings aren’t saved on a first install.</strong> After the installer finishes, open the <code>.env</code> file in the <code>prism-setup</code> folder. If <code>MAILGUN_API_KEY</code> and <code>MAILGUN_AUTHORIZED_DOMAIN</code> (or, for Gmail, <code>MAIL_USERNAME</code>, <code>MAIL_FROM</code> and <code>MAIL_PASSWORD</code>) are empty, fill them in. Then run <code>docker compose down</code> and <code>docker compose up -d</code>.</li>
+</ul>
+</div>
+</div>
+<p>Run the install script from the <code>prism-setup</code> folder:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb10"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a><span class="fu">bash</span> install.sh</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>When it asks:</p>
+<ul>
+<li><strong>Which environment:</strong> choose <strong>production</strong>. This uses the released code from the <code>main</code> branch. (<strong>staging</strong> is AFHI’s work in progress.)</li>
+<li><strong>Cloud Functions region:</strong> press <strong>Enter</strong> to keep <code>australia-southeast1</code>.</li>
+<li><strong>Firebase Android App ID:</strong> press <strong>Enter</strong> to skip. It’s only needed for Firebase App Distribution.</li>
+<li><strong>Apply Firebase environment configuration:</strong> choose <strong>Yes</strong> the first time.</li>
+<li><strong>Build the Android app</strong> and <strong>build the WearOS app:</strong> choose <strong>No</strong>, unless you are building the apps (see <a href="#build-the-phone-and-watch-apps">below</a>).</li>
+<li><strong>Start the Docker stack:</strong> choose <strong>Yes</strong>.</li>
+</ul>
+<p>The installer builds the Docker containers, starts them, and opens the Research Portal at <a href="http://localhost:3000" class="uri">http://localhost:3000</a>.</p>
 </section>
-<section id="deploy-to-production" class="level3">
-<h3 class="anchored" data-anchor-id="deploy-to-production">5. Deploy to production</h3>
-<p>Your Firebase project houses the experiment. The front and backend allow you to interface with that project. So the most likely deployment scenario is building this on a local machine and spinning up/down the docker containers when you need to access the experiment.</p>
+<section id="stop-and-start" class="level3">
+<h3 class="anchored" data-anchor-id="stop-and-start">5. Stop and start</h3>
 <p>To stop the services:</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb3"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> prism-setup</span>
-<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a><span class="ex">docker</span> compose down</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb11"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> prism-setup</span>
+<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a><span class="ex">docker</span> compose down</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <p>To start them again (without rebuilding):</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb4"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> prism-setup</span>
-<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a><span class="ex">docker</span> compose up</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<p>Then navigate your browser to http://127.0.0.1:8000 (assuming default ports) to access the PRISM Research Portal.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb12"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> prism-setup</span>
+<span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a><span class="ex">docker</span> compose up <span class="at">-d</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>Then open <a href="http://localhost:3000" class="uri">http://localhost:3000</a> for the Research Portal. The backend API docs are at <a href="http://localhost:8000/docs" class="uri">http://localhost:8000/docs</a>.</p>
 </section>
-</section>
-<section id="manual-setup" class="level2">
-<h2 class="anchored" data-anchor-id="manual-setup">Manual Setup</h2>
+<section id="without-docker" class="level3">
+<h3 class="anchored" data-anchor-id="without-docker">Without Docker</h3>
 <p>If you prefer to run and develop the services independently without Docker, follow the manual instructions documented at <a href="https://github.com/Australian-Future-Hearing-Initiative/prism-flutter-backend">prism-flutter-backend repo</a> and the <a href="https://github.com/Australian-Future-Hearing-Initiative/prism-flutter-web-frontend">prism-flutter-web-frontend repo</a>.</p>
+</section>
+</section>
+<section id="build-the-phone-and-watch-apps" class="level2">
+<h2 class="anchored" data-anchor-id="build-the-phone-and-watch-apps">Build the phone and watch apps</h2>
+<p>You build the phone and watch apps on your own computer, not in Cloud Shell. Run <code>bash install.sh</code>, choose the same environment as above, and answer <strong>Yes</strong> when it asks to build the Android app and the WearOS app.</p>
+<p>The apps rely on the Cloud Functions and Firebase Hosting from <a href="#deploy-to-google-cloud">Deploy to Google Cloud</a>, so deploy first.</p>
 
 
 </section>
