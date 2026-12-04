@@ -22,7 +22,8 @@ This page covers:
 
 - [Deploy to Google Cloud](developer.qmd#deploy-to-google-cloud) first. The apps need its Cloud Functions to join a study, and its Firebase Hosting site for invitation links.
 - In your Firebase project, register the Android app and turn on Google sign-in ([Firebase Setup](firebase.qmd), Steps 9 and 13).
-- Have your app's `google-services.json` file ready ([Firebase Setup](firebase.qmd), Step 14).
+- Have the files and keys the installer asks for ready, even if you only build the apps: the service account key, `google-services.json`, the Web API Key and your email settings ([Gather your credentials](developer.qmd#gather-your-credentials)).
+- The installer downloads PRISM's code from private GitHub repositories. On your computer, run `gh auth login` and answer **Yes** when it asks to authenticate Git, as in [Step 2](developer.qmd#step-2-sign-in-to-google-cloud-firebase-and-github) of the cloud deploy.
 
 ## Tools you need
 
@@ -33,7 +34,15 @@ Build the apps on a Mac or Linux computer, not in Cloud Shell. You need:
 | [Flutter](https://docs.flutter.dev/install/archive) | **3.44.9** | Flutter 3.47 and newer refuse the phone app's build files. |
 | Java JDK | **17** | For example [Temurin 17](https://adoptium.net/temurin/releases/?version=17), or the JDK that comes with Android Studio. |
 | Android SDK | Platforms 34, 35 and 36, NDK `27.0.12077973`, CMake `3.22.1`, platform-tools | Install them with [Android Studio](https://developer.android.com/studio)'s SDK Manager. Platform-tools includes `adb`. |
-| Git and Python 3 | Any recent version | |
+| Git, [GitHub CLI](https://cli.github.com/) and Python 3 | Any recent version | |
+
+Add platform-tools to your `PATH` so you can run `adb`. For example, on a Mac:
+
+```bash
+export PATH="$HOME/Library/Android/sdk/platform-tools:$PATH"
+```
+
+On Linux the folder is usually `~/Android/Sdk/platform-tools`.
 
 One way to get Flutter 3.44.9 without changing a Flutter you already have:
 
@@ -49,16 +58,19 @@ Then run `flutter doctor` and fix anything it reports under **Android toolchain*
 
 ## Build the apps
 
-From the `prism-setup` folder, run the installer (see [Run locally](developer.qmd#run-locally-development-and-testing) for its other questions):
+From the `prism-setup` folder, run the installer:
 
 ```bash
 bash install.sh
 ```
 
 1. For **Which environment**, choose **production**.
-2. When it asks to build the Android app, choose **Yes**, then **Build only**.
-3. The first time, the installer makes your app's **signing key** and shows its two fingerprints. It waits while you add them in Firebase and download `google-services.json` again ([Firebase Setup](firebase.qmd#fingerprints), Steps 19 and 20). Then it builds the phone app.
-4. When it asks to build the WearOS app, choose **Yes**, then **Build only**.
+2. Give it your credentials when it asks ([Run locally](developer.qmd#run-locally-development-and-testing) explains each question).
+3. When it asks to build the Android app, choose **Yes**.
+4. The first time, the installer makes your app's **signing key** and shows its two fingerprints. It waits while you add them in Firebase and download `google-services.json` again ([Firebase Setup](firebase.qmd#fingerprints), Steps 19 and 20).
+5. When it asks how to distribute the APK, choose **Build only**.
+6. When it asks to build the WearOS app, choose **Yes**, then **Build only**.
+7. When it asks to start the Docker stack, choose **No**, unless you also want to run PRISM on this computer.
 
 The installer prints where each file is saved:
 
@@ -87,7 +99,7 @@ What you must do is **keep that key**. Back up these two files from the `prism-s
 - `prism-flutter-app/android/app/android-prism-signing-keystore.prod.jks`
 - `prism-flutter-app/android/key.prod.properties` (the key's password)
 
-If you lose them, you can't update the apps on participants' devices. Participants would have to uninstall and reinstall, which deletes any recordings that haven't uploaded yet. You'd also have to add the new key's fingerprints in Firebase.
+If you lose them, you can't update the apps on participants' devices. Participants would have to uninstall and reinstall, which deletes any recordings still on the phone. You'd also have to add the new key's fingerprints in Firebase.
 
 ## Give the phone app to participants
 
@@ -111,7 +123,7 @@ You can also install it yourself with a USB cable and `adb` ([see below](#update
 
 ### Update the app
 
-When you build a new version with the same signing key, install it over the old one. The participant's sign-in and any waiting recordings are kept:
+When you build a new version with the same signing key, install it over the old one. The participant stays signed in:
 
 - **Sideloaded:** the participant downloads the new APK, taps it and chooses **Update**.
 - **With adb:** connect the phone by USB, with **USB debugging** turned on in **Developer options**, and run:
@@ -174,8 +186,8 @@ The watch only receives the study settings while PRISM is open on it. Open PRISM
 
 If a study collects heart-rate variability or skin temperature, the phone app reads them from [Health Connect](https://support.google.com/android/answer/12201227), Android's store for health data. PRISM doesn't measure them itself. They're there only if another app, such as the watch's own companion app, saves them to Health Connect.
 
-- Health Connect is built into Android 14 and newer. On older phones the app shows **Please use Android 14+ for Health Data** and collects no health data.
-- When the participant first opens a study that collects health data, PRISM asks for access to heart-rate variability and skin temperature, including in the background. The participant should allow all of them.
+- Health Connect is built into Android 14 and newer. On older phones the app shows **Please use Android 14+ for Health Data**, so give participants in these studies a phone with Android 14 or newer.
+- When the participant opens the recording screen of a study that collects health data, PRISM asks for access to the readings the study collects. The participant should allow all of them.
 - The participant can check or change this later in the phone's settings, under **Health Connect → App permissions → PRISM**. The exact path differs between phones.
 
 If the participant doesn't allow access, PRISM still records audio and ratings, but the health readings are missing.
@@ -187,7 +199,7 @@ Invitation links point to your Firebase Hosting site, `https://YOUR_PROJECT_ID.w
 To check it:
 
 1. Open `https://YOUR_PROJECT_ID.web.app/.well-known/assetlinks.json` in a browser. It should list your package name, with the same SHA-256 fingerprint shown in Firebase under your Android app's **SHA certificate fingerprints**.
-2. On a phone with PRISM installed and connected by `adb`, run:
+2. On a phone with Android 12 or newer, with PRISM installed and connected by `adb`, run:
 
    ```bash
    adb shell pm get-app-links com.yourorg.prism
