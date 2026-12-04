@@ -46,7 +46,7 @@ The **Upload Raw Audio** and other sensor settings in the Research Portal don't 
 | **Cloud Firestore** (database) | Experiment settings. Participants' names, email addresses and invitation status. A record of each uploaded file: rating, sound classification, time, size and the phone's Android device ID. |
 | **Cloud Storage** (files) | The uploaded files. File names include the date and time, rating, participant's user ID, experiment ID and Android device ID, but not the participant's name or email address. |
 | **Cloud Logging** | Server logs containing participants' user IDs and device IDs, kept for 30 days by default. |
-| **Participant's phone** | Audio recorded since the last rating, which stays on the phone after the session ends, and any files that failed to upload. Uploaded files are deleted. Sound classification runs on the phone. |
+| **Participant's phone** | Audio recorded since the last rating, which is deleted when the session ends. Files that failed to upload stay on the phone and are never sent again. Uninstalling the app deletes them. Watch files that failed to upload are deleted the next time the app starts. Uploaded files are deleted. Sound classification runs on the phone. |
 | **Participant's watch** | Audio clips, which the watch app doesn't currently delete. The watch uploads nothing directly; its data goes via the phone. |
 | **Your computer / server host** | Any files you download. If you run PRISM locally, also its credentials, including the service account key, which gives full access to all study data. |
 | **Email provider** (Mailgun or Gmail) | Invited participants' email addresses, your invitation text and the experiment link. |
