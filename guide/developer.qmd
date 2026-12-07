@@ -100,7 +100,7 @@ Invitations are sent from `mail@` your sending domain, for example `mail@mg.exam
 
 The `deploy_stack.sh` script in [`prism-setup`](https://github.com/Australian-Future-Hearing-Initiative/prism-setup) puts PRISM into your own Google Cloud project, the one behind your Firebase project. It deploys three parts:
 
-- **Backend** to **Cloud Run**, a Google service that runs it on demand.
+- **Backend** to **Cloud Run**, a Google service that runs it on demand. See [Backend billing](#backend-billing) for what this costs.
 - **Research Portal** to **Firebase Hosting**, at `https://YOUR_PROJECT_ID.web.app`.
 - **Cloud Functions**, which the phone app uses to join a study, and which record each upload so it shows in the Research Portal.
 
@@ -200,15 +200,41 @@ Then the script:
 1. Turns on the Google Cloud services it needs: Cloud Run, Artifact Registry, Secret Manager and Cloud Build.
 2. Lets Cloud Run read the secrets, and lets Cloud Build deploy to Cloud Run.
 3. Saves the five secrets in Secret Manager.
-4. Builds the backend from `main` and deploys it to Cloud Run. It keeps only the 5 newest backend images, to limit storage costs.
+4. Builds the backend from `main` and deploys it to Cloud Run, with instance-based billing (see [Backend billing](#backend-billing)).
 5. Deploys PRISM's Firestore and Storage **security rules**, which decide what the phone app may read and write, and the Firestore indexes.
-6. Installs Flutter 3.44.9 in your Cloud Shell home folder (first run only), builds the Research Portal from `main` so it talks to your Cloud Run backend, and deploys it to Firebase Hosting.
+6. Installs Flutter 3.44.9 in your Cloud Shell home folder, builds the Research Portal from `main` so it talks to your Cloud Run backend, and deploys it to Firebase Hosting. If Flutter 3.44.9 is already there, it skips the install. If another Flutter version is there, for example from an earlier deploy, it replaces it, which takes a few more minutes.
 7. Installs Python 3.12 if needed and deploys the Cloud Functions.
 8. Prints your backend address, its API docs address and your Research Portal address.
 
-It ends with **Deployment complete**. If the Cloud Functions step fails, it ends with **Deployment finished with errors** instead. On a brand-new project the first functions deploy can fail while Google finishes setting up permissions. Wait a few minutes and run the script again.
+It ends with **Deployment complete**.
 
-If any other step fails, the script stops with an `[ERROR]` line that says what went wrong. Fix it and run the script again. Secrets you've already entered are kept.
+If the Cloud Functions step fails, the heading says **Deployment finished with errors** instead, and the last line starts with `[ERROR] Cloud Functions were not deployed`. On a first deploy, participants can't join a study until the functions are deployed. Fix the error shown above that line and run the script again. On a brand-new project the first functions deploy can fail while Google finishes setting up permissions. If so, wait a few minutes and run the script again.
+
+If any other step fails, the script stops and shows the error. Fix it and run the script again. Secrets you've already entered are kept.
+
+### Backend billing
+
+Cloud Run can bill the backend in two ways. The script uses **instance-based billing**. It charges for the whole time the backend runs, including while it sits idle. After each burst of Research Portal use, the backend can stay idle for up to about 15 minutes before it shuts down, and that time is billed. AFHI estimated the extra cost at its own usage at under US$2 a month, from list prices. Your cost depends on how much you use the portal. See [Cloud Run pricing](https://cloud.google.com/run/pricing).
+
+The script uses it because the backend sends invitation emails after it has answered the Research Portal. With the other mode, **request-based billing**, Cloud Run slows the backend down at that point, so invitations go out slowly.
+
+The Research Portal says **Emails sent successfully** as soon as the emails are queued, before they go out. If Cloud Run stops the backend first, for example during a deploy, the rest are never sent, and no one is told. Instance-based billing makes this less likely, but ask participants to tell you if their invitation doesn't arrive.
+
+To use request-based billing instead, start the script like this:
+
+```bash
+BACKEND_BILLING=request bash deploy_stack.sh
+```
+
+Do this on every run. A run without it switches the backend back to instance-based billing.
+
+The script doesn't set a minimum number of instances, so a new backend gets Cloud Run's default of 0. If your backend already existed with a minimum above 0, those instances are now billed around the clock. To check, run this with your own service name and region:
+
+```bash
+gcloud run services describe prism-backend --region australia-southeast1 --format=yaml | grep -i minScale
+```
+
+No output means the minimum is 0.
 
 ### Step 5: Check it works
 
@@ -230,7 +256,7 @@ git pull
 bash deploy_stack.sh
 ```
 
-Choose `2` (production) again. The script downloads the latest `main` code and redeploys everything, including the security rules. Your secrets are kept.
+Choose `2` (production) again. The script downloads the latest `main` code and redeploys everything, including the security rules. Your secrets are kept. It also sets the backend back to instance-based billing, unless you start it with `BACKEND_BILLING=request` (see [Backend billing](#backend-billing)).
 
 To change a secret, for example a mistyped Mailgun key: in the Google Cloud Console, open **Security → Secret Manager**, select the secret and add a **New version**. Then run `deploy_stack.sh` again so the backend uses it.
 
@@ -247,11 +273,20 @@ Ensure the following are installed and running:
 - [**Docker Desktop**](https://www.docker.com/products/docker-desktop/) - must be installed and **running**!
 - [**Git** for Windows](https://git-scm.com/download/win), or for Mac and Linux git is pre-installed.
 - **Python 3**, which the installer uses to check your files.
+- The [**GitHub CLI**](https://cli.github.com/) (`gh`).
 - Everything in [Before you start](#before-you-start).
 
 ### 2. Clone the repository
 
-Execute the following commands in your terminal to download the repository and move into the folder:
+PRISM's repositories are private, so sign in to GitHub first:
+
+```bash
+gh auth login
+```
+
+Choose **GitHub.com → HTTPS → Login with a web browser**. When asked whether to authenticate Git with your GitHub credentials, answer **Yes**, because the installer uses Git to download PRISM's code.
+
+Then download the repository and move into the folder:
 
 ```bash
 git clone https://github.com/Australian-Future-Hearing-Initiative/prism-setup.git
