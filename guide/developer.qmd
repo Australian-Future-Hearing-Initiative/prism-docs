@@ -176,6 +176,7 @@ rm ~/prism-setup/serviceAccountKey.prod.json
 ### Step 4: Run the deploy script
 
 ```bash
+cd ~/prism-setup
 bash deploy_stack.sh
 ```
 
@@ -191,7 +192,7 @@ Answer the prompts:
 | Storage trigger region | Press **Enter** to keep `australia-southeast1`. |
 | Firestore trigger region | Press **Enter** to keep `australia-southeast1`. |
 
-The script then asks for any secrets it doesn't have yet. The one-line secrets are hidden as you type. If you didn't upload the service account key in Step 3, paste its JSON when asked, press **Enter**, then press **Ctrl+D**. The pasted key shows on screen, so clear the terminal afterwards with `clear`.
+After it turns on the Google Cloud services, the script asks for any secrets it doesn't have yet. The one-line secrets are hidden as you type. If you didn't upload the service account key in Step 3, paste its JSON when asked, press **Enter**, then press **Ctrl+D**. The pasted key shows on screen, so clear the terminal afterwards with `clear`.
 
 If you run the script again later, it skips any secret that already exists.
 
@@ -206,7 +207,7 @@ Then the script:
 7. Installs Python 3.12 if needed and deploys the Cloud Functions.
 8. Prints your backend address, its API docs address and your Research Portal address.
 
-It ends with **Deployment complete**.
+The last heading says **Deployment complete**.
 
 If the Cloud Functions step fails, the heading says **Deployment finished with errors** instead, and the last line starts with `[ERROR] Cloud Functions were not deployed`. On a first deploy, participants can't join a study until the functions are deployed. Fix the error shown above that line and run the script again. On a brand-new project the first functions deploy can fail while Google finishes setting up permissions. If so, wait a few minutes and run the script again.
 
@@ -218,7 +219,7 @@ Cloud Run can bill the backend in two ways. The script uses **instance-based bil
 
 The script uses it because the backend sends invitation emails after it has answered the Research Portal. With the other mode, **request-based billing**, Cloud Run slows the backend down at that point, so invitations go out slowly.
 
-The Research Portal says **Emails sent successfully** as soon as the emails are queued, before they go out. If Cloud Run stops the backend first, for example during a deploy, the rest are never sent, and no one is told. Instance-based billing makes this less likely, but ask participants to tell you if their invitation doesn't arrive.
+The Research Portal says **Emails sent successfully** as soon as the emails are queued, before they go out. It says this even if Mailgun then refuses them, or Cloud Run stops the backend first, for example during a deploy. No one is told. Instance-based billing makes this less likely, but ask participants to tell you if their invitation doesn't arrive.
 
 To use request-based billing instead, start the script like this:
 
@@ -228,7 +229,7 @@ BACKEND_BILLING=request bash deploy_stack.sh
 
 Do this on every run. A run without it switches the backend back to instance-based billing.
 
-The script doesn't set a minimum number of instances, so a new backend gets Cloud Run's default of 0. If your backend already existed with a minimum above 0, those instances are now billed around the clock. To check, run this with your own service name and region:
+The script doesn't set a minimum number of instances, so a new backend gets Cloud Run's default of 0. If your backend already existed with a minimum above 0, those instances are now billed at the full rate around the clock. To check, run this with your own service name and region:
 
 ```bash
 gcloud run services describe prism-backend --region australia-southeast1 --format=yaml | grep -i minScale
