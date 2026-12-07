@@ -22,7 +22,7 @@ During a session, the participant taps a button to rate how hard it is to hear. 
 - For each participant:
   - An Android phone with Android 8 or newer. Health Connect data needs Android 14 or newer.
   - A Google account. The app only signs in with Google. Some organisations block their Google accounts in outside apps, so a personal Gmail can be easier.
-  - Optional: a Wear OS watch paired to the phone, with the PRISM watch app installed.
+  - Optional: a watch with Wear OS 4 or newer, paired to the phone, with the PRISM watch app installed.
 
 ## Step 1. Sign up
 
@@ -56,7 +56,7 @@ Nothing is sent yet. You send the invite in Step 4.
 
 | Setting | What it does |
 |:--|:------|
-| **Phone Microphone** | Records audio on the phone during a session. Each rating, on the phone or the watch, sends the phone's clip from before the tap. Without it, a rating on the phone isn't saved at all. |
+| **Phone Microphone** | Records audio on the phone during a session. Each rating, on the phone or the watch, sends the phone's clip from before the tap. Without it, a rating on the phone sends no audio and no rating record. |
 | **Upload Raw Audio** (under each microphone) | Uploads the audio clip. When it's off, no audio is uploaded: a short text record of the rating is sent instead. |
 | **Watch Microphone** | Records audio on the watch. Each rating on the watch sends the watch's clip. |
 | **Watch IMU** | The watch's accelerometer and gyroscope, about 50 readings per second. |
@@ -65,13 +65,13 @@ Nothing is sent yet. You send the invite in Step 4.
 
 If you see a **Frequency (Hz)** box under a watch sensor, leave it as it is. It doesn't change how often the watch records.
 
-**Health Connect.** With each rating, the phone can also send readings from Health Connect: heart-rate variability if **Heart Rate** is ticked, and skin temperature if **Temperature** is ticked. This needs Android 14 or newer and the participant's permission. These readings come from any app on the phone that writes them to Health Connect, not only from PRISM's watch.
+**Health Connect.** With each rating, the phone can also send readings from Health Connect: heart-rate variability if **Heart Rate** is ticked, and skin temperature if **Temperature** is ticked. This needs Android 14 or newer and the participant's permission. PRISM doesn't write these readings. They come from other apps on the phone that save to Health Connect, such as a fitness app. Without one, the files are empty.
 
 **Watch data is sent only when the participant rates on the watch.** A rating on the phone sends no watch data. When the session ends, readings taken after the last watch rating aren't sent. The watch keeps up to about 30 minutes of motion readings between ratings.
 
 ### ML Models
 
-Tick **YAMNet+ Environment Analysis** to give each phone rating a sound-scene label, such as "Quiet indoors" or "Speech in traffic". It chooses from 14 scenes. It runs on the phone and needs **Phone Microphone**.
+Tick **YAMNet+ Environment Analysis** to give each rating a sound-scene label, such as "Quiet indoors" or "Speech in traffic". It chooses from 14 scenes. It runs on the phone and labels the phone's clip, so it needs **Phone Microphone**. Watch audio isn't labelled.
 
 **Words of Not Understanding (WONU)** is marked Coming Soon and can't be selected yet.
 
@@ -83,13 +83,13 @@ Click **Add Trigger**, then set:
 
 | Field | What to enter |
 |:--|:------|
-| Source | **Phone Microphone**. Other sources can be saved, but the phone can't read them yet, so they never fire. |
+| Sensor Source | **Phone Microphone**. Other sources can be saved, but the phone can't read them yet, so they never fire. |
 | Metric | **Level (dBFS)**, the phone's recording level. |
-| Operator | `>` or `<`. Avoid `=`: the level almost never equals a number exactly. |
+| Op | `>` or `<`. Avoid `=`: the level almost never equals a number exactly. |
 | Value | A level in dBFS: 0 or below, for example -20. See "About dBFS" below. |
 | Cooldown (s) | Seconds before the same trigger can fire again. 300 (5 minutes) is a good start. With 0, the notification repeats about once a second while the level stays past the threshold. |
 | Window (s) | How long the level must stay past the threshold before the trigger fires. With 0, it fires as soon as the level crosses. |
-| Action | **Send Notification**. "Wake ML Model" and "Launch Form" are Coming Soon. |
+| Action Type | **Send Notification**. "Wake ML Model" and "Launch Form" are Coming Soon. |
 
 A trigger can have more than one condition. Choose **AND** if all must be true, or **OR** if any one is enough.
 
@@ -161,7 +161,7 @@ Click the experiment, **View Participants**, the participant, then **View data**
 Each row is one file. It shows the file type, label, sound-scene label, capture time (in your local time) and size. You can filter by date.
 
 - **One file:** click its download icon.
-- **Download all:** downloads a ZIP of the newest 200 files that match your filters. If more files match, it doesn't tell you. Filter by date to get the rest. If the files add up to more than 200 MB, it stops and asks you to narrow the filters.
+- **Download all:** downloads a ZIP of the newest 200 files that match your filters. If more files match, it may not warn you. Filter by date to get the rest. If the files add up to more than 200 MB, it stops and asks you to narrow the filters.
 - There's no download for a whole experiment. Download each participant's data.
 
 | File | What it is |
@@ -182,7 +182,7 @@ In watch sensor files, the sensor name takes the place of the rating. Names don'
 ## Step 7. Finish the study
 
 1. Ask participants to end their session and uninstall PRISM from the phone and the watch. Uninstalling also stops the app's daily reminders.
-2. Open the experiment, click **Deactivate**, then **Deactivate Now**. This stops new joins. Phones that already joined can keep recording, which is why step 1 matters.
+2. Open the experiment, click **Deactivate**, then **Deactivate Now**. This stops new joins. It may not stop phones that already joined, so do step 1 first.
 3. To delete data from PRISM:
    - **Remove a participant:** click **View Participants**, then the participant, then **Remove**, then **Delete Forever**. This deletes their uploaded files and records.
    - **Delete the experiment:** on the experiment list, open the experiment's **⋮** menu and click **Delete**. This deletes all of its data.
