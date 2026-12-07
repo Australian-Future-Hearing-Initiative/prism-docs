@@ -58,7 +58,7 @@ Rate with the buttons on the screen. Each button is a rating, such as **Good**, 
 
 - **Wait about 30 seconds after the session starts, and between ratings.** Each clip only covers the time since your last rating, up to 30 seconds.
 - Tap a button to rate how hard it was to hear just now.
-- **Wait for the "... uploaded!" message before you tap again.** The buttons are greyed out while a rating uploads.
+- **Wait for the "... uploaded!" message before you tap again.** The buttons are greyed out while a rating uploads. If the message never appears, tell your researcher.
 - Stay on Wi-Fi or mobile data. If an upload fails, the app doesn't send it again.
 
 ## Step 5. End the session
@@ -75,7 +75,7 @@ To start another session later, open PRISM and tap **Start session**.
 2. On the watch, open PRISM and tap **Start**. The first time, allow each permission and tap **Start** again. This can take up to three taps.
 3. **Check that the phone now shows "Session active".** If it doesn't, open PRISM on the phone, tap **Start session**, then **End** and **End Session**. This stops the watch. Then start again from the watch.
 4. Rate with the buttons on the watch. Keep the watch close to the phone.
-5. **End on the phone:** tap **End**, then **End Session**. The watch says "Please use phone to exit" if you try to end there.
+5. **End on the phone:** tap **End**, then **End Session**. Don't swipe the watch screen away.
 
 Messages on the watch:
 
@@ -88,14 +88,18 @@ Messages on the watch:
 
 ## Reminders
 
-PRISM sends reminders during the day to start a session. Uninstalling the app stops them.
+PRISM reminds you to start a session at 9 am, 12 pm, 3 pm and 6 pm.
+
+If your study uses sound alerts, the phone may also say "A condition in your environment was detected." between sessions. This means the phone's recording level crossed a threshold your researcher set. To pause these alerts, tap **Pause triggers** in PRISM.
+
+Uninstalling the app stops reminders and alerts.
 
 ## What the app sends
 
 - **With each rating:** your rating, and a sound clip of up to 30 seconds from before the tap, unless your researcher turned audio upload off. The clip can include other people's voices.
 - **A sound-scene label**, such as "Quiet indoors", if your researcher turned it on. The phone works it out itself.
 - **Health readings** from Health Connect, if your researcher asked for them and you allowed it.
-- **From the watch**, if you use one: its sound clip and the sensors your researcher chose, such as motion and heart rate.
+- **From the watch**, if you use one: its sound clip (unless your researcher turned audio upload off) and the sensors your researcher chose, such as motion and heart rate.
 - Your Google account's email, name and profile photo link, from signing in. Your email matches you to the invite.
 
 PRISM doesn't collect your location.
