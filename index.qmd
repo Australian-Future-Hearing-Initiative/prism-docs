@@ -73,7 +73,6 @@ A key design principle of PRISM is that hearing difficulty cannot be understood 
 |---|---|---|
 | **Microphone** | Phone, Watch | Captures environmental audio for acoustic scene classification |
 | **Heart Rate** | Watch | Physiological indicator of stress or cognitive effort |
-| **Body Temperature** | Watch | Additional physiological context |
 | **Accelerometer** | Watch | Movement context, such as walking or sitting still |
 | **Gyroscope** | Watch | Complements the accelerometer for motion and posture |
 
@@ -110,9 +109,9 @@ The **Words of Not Understanding (WONU)** model is in development. The Research 
 Researchers can set **recording-level triggers** that prompt the participant at the right moment. A trigger is defined by:
 
 - A **sensor source**: the phone microphone.
-- A **threshold** on the level of the phone's recording, in dBFS (decibels relative to full scale), for example above -20 dBFS. 0 dBFS is the strongest signal the phone can record, so every reading is 0 or below. dBFS is not a calibrated sound pressure level (dB SPL): the same sound reads differently on different phones, and with the phone in a pocket or a bag. The Research Portal labels this field "Decibel (dB)", but the phone compares it with dBFS, so a rule such as "greater than 70" never fires.
-- An **action**: send the participant a notification. Triggers run between sessions, while the phone isn't already recording.
-- A **cooldown** in seconds before the trigger can fire again. The default is 0, which repeats the notification about once a second while the recording level stays past the threshold.
+- A **threshold** on the level of the phone's recording, in dBFS (decibels relative to full scale), for example above -20 dBFS. 0 dBFS is the strongest signal the phone can record, so every reading is 0 or below. dBFS is not a calibrated sound pressure level (dB SPL): the same sound reads differently on different phones, and with the phone in a pocket or a bag. Enter thresholds as dBFS numbers: a rule such as "greater than 70" never fires.
+- An **action**: send the participant a notification. Triggers run only between sessions, while the PRISM app is running and the experiment uses the phone microphone.
+- A **cooldown** in seconds before the trigger can fire again. With a cooldown of 0, the notification repeats about once a second while the recording level stays past the threshold.
 
 The Research Portal also lists heart-rate, temperature and watch-microphone sources, and the *Wake ML Model* and *Launch Form* actions. The apps don't act on these yet.
 
