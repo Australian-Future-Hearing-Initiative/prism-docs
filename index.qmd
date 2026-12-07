@@ -84,7 +84,7 @@ PRISM runs machine learning models on the participant's phone, alongside data co
 
 #### YAMNet+ - Acoustic Scene Classification
 
-*YAMNet+* classifies the sound scene around the participant into one of 14 classes, such as *Quiet indoors*, *Speech in traffic* or *Cocktail party*. It runs on the phone, takes normalised float32 audio as input, and adds a scene label to each rating.
+*YAMNet+* classifies the sound scene around the participant into one of 14 classes, such as *Quiet indoors*, *Speech in traffic* or *Cocktail party*. It runs on the phone, takes normalised float32 audio as input, and adds a scene label to each rating from the phone's recording.
 
 This builds on the YAMNet architecture and is described in:
 
@@ -115,7 +115,7 @@ Researchers can set **recording-level triggers** that prompt the participant at 
 
 The Research Portal also lists heart-rate, temperature and watch-microphone sources, and the *Wake ML Model* and *Launch Form* actions. The apps don't act on these yet.
 
-Triggers let an experiment prompt participants when their surroundings get louder or quieter, rather than only on a schedule or when they choose to rate.
+Triggers let an experiment prompt participants when the phone's recording level rises above or falls below a threshold, rather than only on a schedule or when they choose to rate.
 
 ## PRISM Study/Experiment Workflow Overview
 
