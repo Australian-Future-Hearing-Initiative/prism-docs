@@ -31,7 +31,7 @@ Build the apps on a Mac or Linux computer, not in Cloud Shell. You need:
 
 | Tool | Version | Notes |
 |---|---|---|
-| [Flutter](https://docs.flutter.dev/install/archive) | **3.44.9** | Flutter 3.47 and newer refuse the phone app's build files. |
+| [Flutter](https://docs.flutter.dev/install/archive) | **3.44.9** | Use exactly this version. Newer versions may not build the app. |
 | Java JDK | **17** | For example [Temurin 17](https://adoptium.net/temurin/releases/?version=17), or the JDK that comes with Android Studio. |
 | Android SDK | Platforms 34, 35 and 36, NDK `27.0.12077973`, CMake `3.22.1`, platform-tools | Install them with [Android Studio](https://developer.android.com/studio)'s SDK Manager. Platform-tools includes `adb`. |
 | Git, [GitHub CLI](https://cli.github.com/) and Python 3 | Any recent version | |
@@ -68,8 +68,8 @@ bash install.sh
 2. Give it your credentials when it asks ([Run locally](developer.qmd#run-locally-development-and-testing) explains each question).
 3. When it asks to build the Android app, choose **Yes**.
 4. The first time, the installer makes your app's **signing key** and shows its two fingerprints. It waits while you add them in Firebase. Then it asks you to download `google-services.json` again and drag the new file into the terminal ([Firebase Setup](firebase.qmd#fingerprints), Steps 19 and 20).
-5. When it asks how to distribute the APK, choose **Build only**.
-6. When it asks to build the WearOS app, choose **Yes**, then **Build only**.
+5. When it asks how to distribute the APK, choose **Build only (upload to Google Drive manually)**.
+6. When it asks to build the WearOS app, choose **Yes**, then **Build only (upload to Google Drive manually)**.
 7. When it asks to start the Docker stack, choose **No**, unless you also want to run PRISM on this computer.
 
 The installer prints where each file is saved:
@@ -105,7 +105,7 @@ If you lose them, you can't update the apps on participants' devices. Participan
 
 ### If you change Firebase settings later
 
-The installer keeps your `google-services.json` as `google-services.prod.json` in the `prism-setup` folder. It only asks for the file when that copy is missing. So if you later add fingerprints or change sign-in settings in Firebase:
+The installer keeps your `google-services.json` as `google-services.prod.json` in the `prism-setup` folder. After the first build, it only asks for the file again when that copy is missing. So if you later add fingerprints or change sign-in settings in Firebase:
 
 1. Download `google-services.json` again from your Android app's settings in Firebase.
 2. Save it over `prism-setup/google-services.prod.json`, using that exact name.
@@ -143,7 +143,7 @@ When you build a new version with the same signing key, install it over the old 
   ```
 
 ::: {.callout-warning}
-Don't use the installer's **Install on connected device** option on a phone that's already in a study. It uninstalls PRISM before installing the new build, which deletes the participant's sign-in and any recordings that haven't uploaded. Use **Build only** and `adb install -r` instead.
+Don't use the installer's **Install on connected device (ADB)** option on a phone that's already in a study. It uninstalls PRISM before installing the new build, which deletes the participant's sign-in and any recordings that haven't uploaded. Use **Build only** and `adb install -r` instead.
 :::
 
 ## Install the watch app
@@ -194,7 +194,7 @@ A session started on the phone doesn't start the watch. To record with the watch
 
 ## Health Connect
 
-When a study has the watch's **Heart Rate** or **Temperature** setting turned on, the phone app also reads heart-rate variability and skin temperature from [Health Connect](https://support.google.com/android/answer/12201227), Android's store for health data. PRISM doesn't measure these itself. They're there only if another app, such as the watch's own companion app, saves them to Health Connect.
+If a study has **Heart Rate** on, the phone app also reads heart-rate variability from [Health Connect](https://support.google.com/android/answer/12201227), Android's store for health data. If it has **Temperature** on, the phone reads skin temperature. PRISM doesn't measure these itself. They're there only if another app, such as a fitness app, saves them to Health Connect.
 
 These Health Connect readings are separate from what the watch app records with its own sensors. The watch app doesn't record temperature yet, even with **Temperature** on.
 
