@@ -161,7 +161,7 @@ Click the experiment, **View Participants**, the participant, then **View data**
 Each row is one file. It shows the file type, label, sound-scene label, capture time (in your local time) and size. You can filter by date.
 
 - **One file:** click its download icon.
-- **Download all:** downloads a ZIP of the newest 200 files that match your filters. If more files match, it may not warn you. Filter by date to get the rest. If the files add up to more than 200 MB, it stops and asks you to narrow the filters.
+- **Download all:** downloads a ZIP of the newest 200 files that match your filters. If more files match, it may not warn you. Filter by date to get the rest. If the files add up to more than 200 MB, it stops and asks you to narrow the filters. A 30-second phone clip is about 4 MB, so this happens at about 50 clips.
 - There's no download for a whole experiment. Download each participant's data.
 
 | File | What it is |
