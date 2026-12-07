@@ -28,9 +28,9 @@ PRISM collects audio and health data from participants. Most of it is stored in 
 
 While a recording session is open, and if the experiment has **Phone Microphone** on, the participant's phone records audio continuously. Each time the participant presses a rating button, on the phone or the watch, the app uploads:
 
-- An unprocessed audio clip of up to 30 seconds, ending at the button press. If **Upload Raw Audio** is off, the app sends a short text record of the rating and sound classification instead, and no audio. If **Phone Microphone** is off, a rating on the phone uploads no audio and no rating.
+- An unprocessed audio clip of up to 30 seconds, ending at the button press. If **Upload Raw Audio** is off, the app sends a short text record of the rating and sound classification instead, and no audio. If **Phone Microphone** is off, a rating on the phone uploads no audio and no rating record.
 - Readings from Android Health Connect for the previous 30 minutes, if the participant allowed access (Android 14 or newer): heart-rate variability if the experiment has **Heart Rate** on, and skin temperature if it has **Temperature** on. These readings come from any app on the phone that writes them to Health Connect.
-- If the participant rates on the watch: the watch's audio clip (or, with the watch's Upload Raw Audio off, a text record of the rating), plus the accelerometer, gyroscope and heart-rate readings since the previous watch rating, for the sensors the experiment turns on. The watch doesn't record temperature yet.
+- If the participant rates on the watch: the watch's audio clip (or, with the watch's Upload Raw Audio off, a text record of the rating), plus the accelerometer, gyroscope and heart-rate readings since the previous watch rating (for motion, at most the last 30 minutes), for the sensors the experiment turns on. The watch doesn't record temperature yet.
 
 PRISM doesn't collect location data, and its apps and Research Portal don't use analytics or crash reporting.
 
@@ -43,7 +43,7 @@ PRISM doesn't collect location data, and its apps and Research Portal don't use 
 | **Cloud Storage** (files) | The uploaded files. File names include the date and time (UTC), the rating (for watch sensor files, the sensor name), participant's user ID, experiment ID and the phone's or watch's Android device ID, but not the participant's name or email address. |
 | **Cloud Logging** | Server logs containing participants' user IDs and device IDs, kept for 30 days by default. |
 | **Participant's phone** | Audio recorded since the last rating, which is deleted when the session ends. Files that failed to upload stay on the phone and are never sent again. Uninstalling the app deletes them. Watch files that failed to upload are deleted the next time the app starts. Uploaded files are deleted. Sound classification runs on the phone. |
-| **Participant's watch** | Audio clips, which the watch app doesn't currently delete. The watch uploads nothing directly; its data goes via the phone. |
+| **Participant's watch** | Audio clips, even when Upload Raw Audio is off. The watch app doesn't currently delete them. The watch uploads nothing directly; its data goes via the phone. |
 | **Your computer / server host** | Any files you download. If you run PRISM locally, also its credentials, including the service account key, which gives full access to all study data. |
 | **Email provider** (Mailgun or Gmail) | Invited participants' email addresses, your invitation text and the experiment link. |
 | **Google Forms** (optional) | Whatever your survey asks. PRISM doesn't pass any participant details to the form. |
