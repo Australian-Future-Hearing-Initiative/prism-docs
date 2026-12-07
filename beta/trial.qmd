@@ -55,7 +55,7 @@ Click **Set up** on your first visit, or the **+** button on the experiment list
 
 | Step | What to do |
 |:---|:---------------|
-| Basics | Name it. Keep the default invite email, including the `{{experiment_link}}` line: it becomes the join link. Nothing is sent yet: you send the invite in Step 4. |
+| Basics | Name it. Keep the default invite email, including the <code>&#123;&#123;experiment_link&#125;&#125;</code> line: it becomes the join link. Nothing is sent yet: you send the invite in Step 4. |
 | Sensors | **Smartphone** is already selected. Make sure **Phone Microphone** and the **Upload Raw Audio** box under it are ticked. Click **Smartwatch**. Make sure **Watch Microphone** and its Upload Raw Audio are ticked, then tick **Watch IMU**, **Heart Rate** and **Temperature**. Leave "Frequency (Hz)": it has no effect yet. Without Phone Microphone, a rating uploads no audio. |
 | ML Models | Tick **YAMNet+ Environment Analysis**. Each rating then gets a sound-scene label, such as "Quiet indoors" or "Speech in traffic". |
 | Triggers | **Don't add a trigger.** The default trigger never fires, or fires every second. |
