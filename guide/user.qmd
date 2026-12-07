@@ -3,160 +3,198 @@ title: "Researcher Guide"
 format:
   html:
     toc: true
-    toc-depth: 3
+    toc-depth: 2
 ---
-
-PRISM helps researchers collect real-world data through a smartphone application aimed to gently catch participants in a moment of hearing difficulty. PRISM can capture a snapshot of your real-world environment in that moment. This includes:
-
-- **Audio**: A short 30-second clip of the sound around you.
-- **Context**: Your rating of how hard it was to hear speech.
-
-This data helps build the PRISM machine learning framework to automatically recognise difficult listening situations and adjust hearing aids in real-time.
-
-The **PRISM Research Portal** serves as the interface for data collection and study management for *Researchers* conducting "experiments" within the PRISM ecosystem. Researchers use this application to design experiments, manage study cohorts, and deploy tasks to *Participants*. It is the control center for your data collection needs.
-
-The **PRISM Android App** and **PRISM WearOS App** serve as the interface for Participants to contribute data to a PRISM experiment. Participants can install the app and then participate in experiments by clicking the link in an invitation email sent through the PRISM Research Portal. See the [Participant Guide](participant.qmd) for more information on how to use the PRISM App.
 
 This guide is for researchers using a PRISM Research Portal. If your lab gave you its portal's web address, open it and start at Step 1. If you're setting up PRISM for your own lab, follow [Firebase Setup](firebase.qmd) and the [Setup Guide](developer.qmd) first.
 
-## Experiment Setup on the Research Portal
+## How a study works
 
-### Step 1: Sign up
+You set up an experiment in the Research Portal and invite participants by email. Each participant installs the PRISM app on an Android phone, opens your invite on that phone and joins. A Wear OS watch is optional.
 
-Click "Sign up with Email". 
+During a session, the participant taps a button to rate how hard it is to hear. Each tap uploads a short sound clip and the rating. You view and download the data in the portal.
 
-![Sign up](images/image28.png)
+## What you need
 
-Then you should receive a verification email:
+- A computer with a current web browser.
+- Your lab's Research Portal address.
+- A download link for the PRISM app. PRISM isn't in the Google Play Store. Ask whoever runs your lab's PRISM for the link.
+- For each participant:
+  - An Android phone with Android 8 or newer. Health Connect data needs Android 14 or newer.
+  - A Google account. The app only signs in with Google. Some organisations block their Google accounts in outside apps, so a personal Gmail can be easier.
+  - Optional: a watch with Wear OS 4 or newer, paired to the phone, with the PRISM watch app installed.
 
-![Verification email](images/image17.png)
+## Step 1. Sign up
 
-Note: If you try to click "Sign up" again, it will show you "An account with this email already exists." You won't be able to sign in unless you click the link to verify it. Once you have verified your email by clicking the link, you can see the following prompt:
+1. Open your lab's Research Portal. Enter your email and a password of at least 6 characters. Click **Sign up with Email**.
+2. Click the link in the verification email. Check your spam folder. You can't sign in until you've verified your email.
+3. Back in the portal, click **Sign in with Email**.
 
-![Verification prompt](images/image20.png){height=200px}
+No verification email? Click **Sign up with Email** again with the same email. This sends a new email. It also changes your password to the one you just typed.
 
-### Step 2: Notification
+If sign-up says "Something went wrong on our side", check that your password has at least 6 characters.
 
-![Notification](images/image6.png)
+## Step 2. Create an experiment
 
-Click "Set up", it will guide you to the first page.
+On your first visit, the portal shows **Set up your first experiment**. Click **Set up**. Later, use the **+** button on the experiment list. If you clicked **Skip for now**, click **Create experiment** instead.
 
-### Step 3: Setup the first experiment
+The portal walks you through seven steps.
 
-![Setup the first experiment](images/image8.png)
+### Basics
 
-Click "Create experiment".
+- Name the experiment.
+- Edit the invite email's subject line and body if you like.
+- Keep the <code>&#123;&#123;experiment_link&#125;&#125;</code> line. In the email, it becomes a **Start Experiment** button and the join link. Without it, participants get no link.
+- The default email doesn't say how to get the app. Add your lab's download link and a line on installing it.
+- Line breaks in the body may not show in the email.
 
-### Step 4: Fill in the basic information
+Nothing is sent yet. You send the invite in Step 4.
 
-![Fill in the experiment information](images/image11.png)
+### Sensors
 
-### Step 5: Configure Sensor Details
-Enable or disable independent tracking for **Smartphone** and **Smartwatch** hardware layers. You can specify a custom sampling frequency (Hz) for physiological sensors and explicitly opt-in to **Upload Raw Audio** (privacy warning: sends un-processed audio streams directly to cloud storage).
+**Smartphone** is selected. **Smartwatch** is off until you click it. Tick the sensors you need:
 
-![Set sensor details](images/image22.png)
+| Setting | What it does |
+|:--|:------|
+| **Phone Microphone** | Records audio on the phone during a session. Each rating, on the phone or the watch, sends the phone's clip from before the tap. Without it, a rating on the phone sends no audio and no rating record. |
+| **Upload Raw Audio** (under each microphone) | Uploads the audio clip. When it's off, no audio is uploaded: a short text record of the rating is sent instead. |
+| **Watch Microphone** | Records audio on the watch. Each rating on the watch sends the watch's clip. |
+| **Watch IMU** | The watch's accelerometer and gyroscope, about 50 readings per second. |
+| **Heart Rate** | The watch's heart rate, about one reading every 2 seconds. |
+| **Temperature** | The watch doesn't record temperature yet. |
 
-![Set sensor details](images/image23.png)
+If you see a **Frequency (Hz)** box under a watch sensor, leave it as it is. It doesn't change how often the watch records.
 
-### Step 6: Select ML Models
-Select and configure on-device analytical models for the experiment:
-- **YAMNet+ Environment Analysis**: Classifies real-time acoustic environments (e.g., open space, food court) using normalized `float32` input buffers.
-- **Words of Not Understanding (WONU)**: Detects spoken linguistic cues (e.g., *"pardon?"*, *"sorry, what?"*) signaling a communication breakdown.
+**Health Connect.** With each rating, the phone can also send readings from Health Connect: heart-rate variability if **Heart Rate** is ticked, and skin temperature if **Temperature** is ticked. This needs Android 14 or newer and the participant's permission. PRISM doesn't write these readings. They come from other apps on the phone that save to Health Connect, such as a fitness app. Without one, the files are empty.
 
-![Asking for ML Model](images/image5.png)
+**Watch data is sent only when the participant rates on the watch.** A rating on the phone sends no watch data. When the session ends, readings taken after the last watch rating aren't sent. The watch keeps up to about 30 minutes of motion readings between ratings.
 
-### Step 7: Define Automation Triggers
-Build rule-based triggers automating model inference and user prompt generation using the visual builder:
+### ML Models
 
-![Triggers](images/image21.png)
+Tick **YAMNet+ Environment Analysis** to give each rating a sound-scene label, such as "Quiet indoors" or "Speech in traffic". It chooses from 14 scenes. It runs on the phone and labels the phone's clip, so it needs **Phone Microphone**. Watch audio isn't labelled.
 
-![Triggers 2](images/image18.png)
+**Words of Not Understanding (WONU)** is marked Coming Soon and can't be selected yet.
 
-#### Sensor Lists
+### Triggers
 
-| Sensor Source (Input) | Allowed Metrics (Units) | Allowed Operators | Compatible Target Models / Actions | Threshold Guidance |
-|---|---|---|---|---|
-| **Phone Microphone** | Decibel (dB) | `>`, `<`, `=` | Wake YAMNet+ / WONU, or Launch Form | e.g., `0 - 120 dB` |
-| **Watch Microphone** | Decibel (dB) | `>`, `<`, `=` | Wake YAMNet+ / WONU, or Launch Form | e.g., `0 - 120 dB` |
-| **Heart Rate** | BPM | `>`, `<`, `=` | Wake YAMNet+ / WONU, or Launch Form | e.g., `30 - 220 BPM` |
-| **Temperature** | Celsius (°C) | `>`, `<`, `=` | Wake YAMNet+ / WONU, or Launch Form | e.g., `-10 - 50 °C` |
+Triggers are optional. A trigger sends the participant a notification when the phone's recording level crosses a threshold. The notification says "A condition in your environment was detected." You can't change this text.
 
-### Step 8: Customise Feedback Buttons
-Configure simple categorical labels for ecological momentary self-reports presented to users during an assessment moment (default labels: *Good*, *Okay*, *Poor*).
+Click **Add Trigger**, then set:
 
-![Feedback Buttons](images/image12.png)
+| Field | What to enter |
+|:--|:------|
+| Sensor Source | **Phone Microphone**. Other sources can be saved, but the phone can't read them yet, so they never fire. |
+| Metric | **Level (dBFS)**, the phone's recording level. |
+| Op | `>` or `<`. Avoid `=`: the level almost never equals a number exactly. |
+| Value | A level in dBFS: 0 or below, for example -20. See "About dBFS" below. |
+| Cooldown (s) | Seconds before the same trigger can fire again. 300 (5 minutes) is a good start. With 0, the notification repeats about once a second while the level stays past the threshold. |
+| Window (s) | How long the level must stay past the threshold before the trigger fires. With 0, it fires as soon as the level crosses. |
+| Action Type | **Send Notification**. "Wake ML Model" and "Launch Form" are Coming Soon. |
 
-Confirm your feedback buttons.
+A trigger can have more than one condition. Choose **AND** if all must be true, or **OR** if any one is enough.
 
-### Step 9: (Optional) Add Google Form Survey Link
-Prompt users to complete an external web survey (e.g., Google Forms) for deeper subjective commentary following their recording session.
+**About dBFS.** dBFS (decibels relative to full scale) measures the phone's recording level, not the sound in the room. 0 dBFS is the strongest signal the phone can record, so every reading is 0 or below. Louder sounds read closer to 0. The level isn't calibrated: the same sound reads differently on different phones, and with the phone in a pocket or a bag. It isn't a sound pressure level (dB SPL), so a rule such as "greater than 70" never fires. Try your threshold on a test phone first.
 
-![Google form survey link](images/image4.png)
+**When triggers run.** Only between sessions, while the PRISM app is running on the phone and the experiment uses **Phone Microphone**. The phone then shows a "Monitoring sound triggers" notification. Triggers don't run during a session.
 
-### Step 10: Review and Confirm Details
-Confirm the summary configuration draft before publishing.
+### Labels
 
-![Confirm the detail](images/image27.png)
+Participants rate with three buttons. The defaults are **Good**, **Okay** and **Poor**. You can rename them. Each label can have up to 12 characters: letters A to Z, digits and hyphens, with no spaces.
 
+### Google Form
 
-## Managing Experiments and Participants
+This step is optional. To ask participants a questionnaire after each session:
 
-### Step 12: View experiments and Add and Manage Participants
+1. Tick **Prompt user to fill out Google form after each session**.
+2. Paste the form's link. Only Google Forms links work.
 
-When logging in now you will see the experiment cards.
+The form opens in the participant's browser when they end a session. Answers go to your Google Form, not to PRISM. If participants use personal Google accounts, make sure people outside your organisation can open the form.
 
-![View all experiments](images/image13.png)
+### Summary
 
-Click "My First Experiment" (or the experiment you want to manage).
+Check the settings, then click **Create Experiment**.
 
-![Save and add participants](images/image1.png)
+## Step 3. Activate the experiment
 
-Confirm it by clicking "Save and add participants".
+The portal asks **"Activate this experiment?"** Click **Activate Now**. Participants can only join an active experiment.
 
-![CSV Upload](images/image9.png)
+If you click **Not Yet**, participants who open the invite see "Experiment Unavailable". To activate it later, open the experiment from the **Inactive** tab, click **Activate**, then **Activate Now**.
 
-Example CSV file formatting (expected columns: `email`, `name`):
+The experiment list opens on the **Inactive** tab. Look under **Active** for active experiments.
 
-![Example CSV](images/image7.png){height=200px}
+## Step 4. Add participants and send invites
 
-Drag your csv file then you should be able to see participants. Once loaded, researchers can trigger batch email invitations to all assigned members.
+1. Make a CSV file with one participant per row: email in the first column, name in the second. Both are required. A header row is optional.
 
-![See participants](images/image25.png)
+   ```
+   email,name
+   alex@example.com,Participant 1
+   ```
 
-You can edit participants by clicking on it and you should be able to see "Email", "View data", "Remove". Note: Here the "View data" is disabled, that’s because there’s no response for that participant yet. Removing a participant permanently deletes all associated response records and audio storage payloads.
+   Use the Google account each participant will sign in with on the phone.
 
-![Edit participants](images/image26.png)
+2. Click the experiment, then **View Participants**, then **Upload CSV**. You can also drop the file onto the page.
+3. Click **Save**. New rows aren't saved until you do. The portal then goes back to the experiment list.
+4. Open the experiment again. Click **View Participants**, then **Email all**. Email all only sends to saved participants. To email one person, click their row, then **Email**.
 
-Click save, it will show "Saving…". Afterward it will guide you back to the experiment list.
+"Emails sent successfully" means the emails are queued, not delivered. The first email to a new address can take several minutes. Ask participants to check their spam folder.
 
-![Experiment list](images/image14.png)
+About the invite link:
 
-## Experiment Deployment
+- Everyone in the experiment gets the same link. It only works for the Google account you invited.
+- It expires 7 days after you save the participant, or 7 days after the last **Email all**. To give participants another 7 days, press **Email all** again. The link stays the same.
 
-Once you have added participants to the Research Portal and clicked **Invite**, the PRISM system manages deployment to devices automatically:
+## Step 5. What participants do
 
-1. **Invitation Email**: The backend sends an automated invitation email to each participant.
-2. **Download App**: The email instructs the participant to download the PRISM Android/Watch app.
-3. **Activation Link**: When the participant clicks the unique invite link on their phone, it registers their participant ID and downloads the experiment's specific configuration rules (sampling rates, triggers, models) from Firestore to their device. No manual device side setup is required by the researcher.
+Send participants the [Participant Guide](participant.qmd). In short, they:
 
+1. install the app;
+2. open the invite on the phone and sign in with the invited Google account;
+3. tap **Accept & Open**, which starts a session;
+4. rate by tapping a button;
+5. end the session with **End**.
 
-## During & Post-Experiment Monitoring
+## Step 6. View and download data
 
-### Step 13: Check Session Recordings
-Once participants have used the app and data collection has begun you can click "View data" for a particular participant.
+Click the experiment, **View Participants**, the participant, then **View data**. Before the first upload, it shows "No data found".
 
-![Check recording](images/image15.png)
+Each row is one file. It shows the file type, label, sound-scene label, capture time (in your local time) and size. You can filter by date.
 
-### Step 14: View the Recordings
-Review detailed time-series graphs and metadata attributes.
+- **One file:** click its download icon.
+- **Download all:** downloads a ZIP of the newest 200 files that match your filters. If more files match, it may not warn you. Filter by date to get the rest. If the files add up to more than 200 MB, it stops and asks you to narrow the filters. A 30-second phone clip is about 4 MB, so this happens at about 50 clips.
+- There's no download for a whole experiment. Download each participant's data.
 
-![View the recordings](images/image24.png)
+| File | What it is |
+|:--|:------|
+| .wav | An audio clip of up to 30 seconds, ending at the rating, from the phone or the watch. |
+| .txt | Health Connect readings from the 30 minutes before the rating. These are often empty. Or, with Upload Raw Audio off, a short record of the rating in place of audio. |
+| .gz | Watch sensor readings: compressed text, one reading per line. Open it with any unzip tool. Gyroscope lines are labelled m/s^2, but their values are in rad/s. |
 
-### Step 15: Download Datasets
-Download signed raw sensor archives and audio files directly via temporary short-lived pre-signed secure URLs.
+In a Download all ZIP, file names include:
 
-![Download recordings](images/image19.png)
+- the rating;
+- the capture date and time, in UTC;
+- the participant's user ID and the experiment ID;
+- `DEVICE_` followed by the phone's or the watch's device ID.
 
-Log back in to modify experiments and view the data at any time.
+In watch sensor files, the sensor name takes the place of the rating. Names don't include participants' names or emails.
 
+## Step 7. Finish the study
 
+1. Ask participants to end their session and uninstall PRISM from the phone and the watch. Uninstalling also stops the app's daily reminders.
+2. Open the experiment, click **Deactivate**, then **Deactivate Now**. This stops new joins. It may not stop phones that already joined, so do step 1 first.
+3. To delete data from PRISM:
+   - **Remove a participant:** click **View Participants**, then the participant, then **Remove**, then **Delete Forever**. This deletes their uploaded files and records.
+   - **Delete the experiment:** on the experiment list, open the experiment's **⋮** menu and click **Delete**. This deletes all of its data.
+
+Some data isn't deleted this way:
+
+- Participants' Google sign-in accounts stay in your lab's PRISM. Whoever runs it can delete them.
+- Files you downloaded are yours to delete.
+- The watch keeps copies of its audio clips until PRISM is uninstalled from it.
+
+## Things to plan around
+
+- **Failed uploads aren't sent again.** If the phone is offline when a participant rates, you won't get that rating. Ask participants to stay on Wi-Fi or mobile data during sessions.
+- **One rating at a time.** A tap while the previous rating is still uploading is lost. Ask participants to wait for the "... uploaded!" message before tapping again.
+- **Watch data can go missing.** Some watch audio or sensor readings can be lost between the watch and the phone. Ask participants to keep the phone app open and the watch close to the phone.
