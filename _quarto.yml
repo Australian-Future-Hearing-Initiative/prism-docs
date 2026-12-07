@@ -6,6 +6,11 @@ project:
 website:
   title: "PRISM" 
   navbar:
+    right:
+      - text: Beta
+        menu:
+          - href: beta/trial.qmd
+            text: Experimenter Trial
     left:
       # - href: index.qmd
       #   text: Home
