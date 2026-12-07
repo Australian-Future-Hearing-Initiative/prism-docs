@@ -7,10 +7,8 @@ website:
   title: "PRISM" 
   navbar:
     right:
-      - text: Beta
-        menu:
-          - href: beta/trial.qmd
-            text: Experimenter Trial
+      - href: guide/trial.qmd
+        text: Experimenter trial
     left:
       # - href: index.qmd
       #   text: Home

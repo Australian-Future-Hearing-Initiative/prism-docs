@@ -1,0 +1,79 @@
+---
+title: "Experimenter trial"
+format:
+  html:
+    toc: true
+    toc-depth: 2
+---
+
+::: {.callout-note}
+This is a temporary page for researchers in the PRISM experimenter trial on the AFHI test server. It will be removed when the trial ends.
+:::
+
+Follow the [Researcher Guide](user.qmd) and the [Participant Guide](participant.qmd) for the steps. This page lists only what is different for the trial.
+
+## Before you start
+
+- **Use mock participants only:** yourself or your team. This is a test server. Don't collect data from real study participants.
+- **Use two accounts:** your work email for the dashboard, and a personal Gmail on the phone. The phone app only signs in with Google, and university Google accounts may be blocked in outside apps.
+- **Phone:** Android 8 or newer (14 or newer for health data).
+- **Watch (optional):** a Wear OS watch paired to the phone, with the PRISM watch app installed by the AFHI team.
+
+## The test server
+
+- **Dashboard:** [**https://prismdata-f984f.web.app**](https://prismdata-f984f.web.app). Start at Step 1 of the [Researcher Guide](user.qmd).
+- **Phone app:** on the phone, download PRISM from \[APK link\]. Step 1 of the [Participant Guide](participant.qmd) explains how to install it.
+
+## Settings to choose
+
+When you create the experiment:
+
+| Step | Choose |
+|:--|:------|
+| Basics | Keep the default invite email, including the <code>&#123;&#123;experiment_link&#125;&#125;</code> line. |
+| Sensors | Make sure **Phone Microphone** and its **Upload Raw Audio** box are ticked. To test a watch, click **Smartwatch**, make sure **Watch Microphone** and its **Upload Raw Audio** box are ticked, then tick **Watch IMU** and **Heart Rate**. Leave **Temperature** off: the watch records no temperature yet. |
+| ML Models | Tick **YAMNet+ Environment Analysis**. |
+| Triggers | Skip this step. |
+| Labels, Google Form | Up to you. |
+
+## Where trial data is stored
+
+The test server is a Google Firebase project run by the AFHI team at Macquarie University.
+
+- Uploaded files (audio and sensor readings) are stored in the **United States**.
+- Experiment settings, participant names and emails, and a record of each file are stored in Sydney.
+- Invite emails are sent through Mailgun, in the **United States**.
+- The AFHI team can see all data on the test server, to support the trial and fix problems.
+
+[Firebase Setup](firebase.qmd) lists what the apps upload.
+
+## Deleting trial data
+
+- You can delete data at any time: remove the participant or delete the experiment (Step 7 of the [Researcher Guide](user.qmd)).
+- After the trial, the AFHI team deletes all trial experiments, uploaded files and participant sign-in accounts by \[deletion date\]. Download anything you want to keep before then.
+- Your dashboard account stays. [Open an issue][new-issue] if you want it deleted. Don't post your email there: we'll reply in the issue.
+- Uninstall PRISM from the phone and the watch. The watch keeps copies of its audio clips until you do.
+
+## Known limitations
+
+- Failed uploads aren't sent again. Stay on Wi-Fi or mobile data during sessions.
+- A tap while the previous rating is still uploading is lost. Wait for the "... uploaded!" message.
+- Some watch audio or sensor readings can be lost between the watch and the phone. Keep the phone app open and the watch close to the phone.
+- **Download all** gets only the newest 200 files, without a warning. Filter by date to get the rest.
+- The first invite to a new address can take about 10 minutes. Check spam.
+
+## Problems or questions
+
+[Open an issue][new-issue] on this website's GitHub page. You need a free GitHub account. Issues are public: anyone can read them.
+
+Include:
+
+- **What you did** and what happened, step by step.
+- **When:** date and time, with your time zone.
+- **Phone model and Android version** (Settings → About phone).
+- **A screenshot** of the screen. Hide any email addresses in it first.
+- **Which experiment:** its name only.
+
+**Never post passwords or email addresses**, yours or a participant's, in the text or in a screenshot.
+
+[new-issue]: https://github.com/Australian-Future-Hearing-Initiative/prism-docs/issues/new
