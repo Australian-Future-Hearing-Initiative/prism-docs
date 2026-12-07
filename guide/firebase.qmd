@@ -242,7 +242,7 @@ Every Android app is signed with a key, and each key has **fingerprints**: short
 - **SHA-1**, so participants can sign in to the app with Google.
 - **SHA-256**, so participants' invitation links open the PRISM app rather than a web page.
 
-The PRISM installer creates your app's signing key the first time it builds the app, then shows both fingerprints and asks you to add them. Back up the key files the installer names: you need the same key to sign every future version of the app.
+The PRISM installer creates your app's signing key the first time it builds the app, then shows both fingerprints and asks you to add them. Back up the key files the installer names: you need the same key to sign every future version of the app. [Install the Apps](apps.qmd#same-package-name-and-signing-key-for-both-apps) lists them.
 
 ### Step 19: Add both fingerprints
 
@@ -253,7 +253,7 @@ Open your Android app's settings (the gear icon on the app card, see Step 16). U
 On the same settings page, download `google-services.json` again and give it to the installer as it describes.
 
 ::: {.callout-important}
-The installer copies settings from `google-services.json` into the app, including the Google sign-in details. Whenever you change sign-in methods or fingerprints, download the file again and re-run the installer, or participants may not be able to sign in.
+The installer copies settings from `google-services.json` into the app, including the Google sign-in details. Whenever you change sign-in methods or fingerprints later, download the file again, save it over `google-services.prod.json` in the `prism-setup` folder, and re-run the installer. Otherwise participants may not be able to sign in. After the first build, the installer only asks for the file again when its copy is missing ([Install the Apps](apps.qmd#if-you-change-firebase-settings-later)).
 :::
 
 ## Next steps

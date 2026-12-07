@@ -15,6 +15,8 @@ website:
         text: Firebase Setup
       - href: guide/developer.qmd
         text: Setup Guide
+      - href: guide/apps.qmd
+        text: App Install
       - href: guide/user.qmd
         text: Researcher Guide
       - href: guide/participant.qmd
