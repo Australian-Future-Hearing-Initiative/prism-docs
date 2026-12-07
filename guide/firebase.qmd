@@ -253,7 +253,7 @@ Open your Android app's settings (the gear icon on the app card, see Step 16). U
 On the same settings page, download `google-services.json` again and give it to the installer as it describes.
 
 ::: {.callout-important}
-The installer copies settings from `google-services.json` into the app, including the Google sign-in details. Whenever you change sign-in methods or fingerprints, download the file again and re-run the installer, or participants may not be able to sign in.
+The installer copies settings from `google-services.json` into the app, including the Google sign-in details. Whenever you change sign-in methods or fingerprints later, download the file again, save it over `google-services.prod.json` in the `prism-setup` folder, and re-run the installer. Otherwise participants may not be able to sign in. The installer doesn't ask for the file again once it has a copy ([Install the Apps](apps.qmd#if-you-change-firebase-settings-later)).
 :::
 
 ## Next steps

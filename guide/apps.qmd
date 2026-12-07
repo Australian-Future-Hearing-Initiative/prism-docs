@@ -67,7 +67,7 @@ bash install.sh
 1. For **Which environment**, choose **production**.
 2. Give it your credentials when it asks ([Run locally](developer.qmd#run-locally-development-and-testing) explains each question).
 3. When it asks to build the Android app, choose **Yes**.
-4. The first time, the installer makes your app's **signing key** and shows its two fingerprints. It waits while you add them in Firebase and download `google-services.json` again ([Firebase Setup](firebase.qmd#fingerprints), Steps 19 and 20).
+4. The first time, the installer makes your app's **signing key** and shows its two fingerprints. It waits while you add them in Firebase. Then it asks you to download `google-services.json` again and drag the new file into the terminal ([Firebase Setup](firebase.qmd#fingerprints), Steps 19 and 20).
 5. When it asks how to distribute the APK, choose **Build only**.
 6. When it asks to build the WearOS app, choose **Yes**, then **Build only**.
 7. When it asks to start the Docker stack, choose **No**, unless you also want to run PRISM on this computer.
@@ -99,7 +99,17 @@ What you must do is **keep that key**. Back up these two files from the `prism-s
 - `prism-flutter-app/android/app/android-prism-signing-keystore.prod.jks`
 - `prism-flutter-app/android/key.prod.properties` (the key's password)
 
+Both files sit inside the `prism-flutter-app` folder that the installer downloads. Running the installer again keeps them. Deleting that folder deletes them, so back them up first.
+
 If you lose them, you can't update the apps on participants' devices. Participants would have to uninstall and reinstall, which deletes any recordings still on the phone. You'd also have to add the new key's fingerprints in Firebase.
+
+### If you change Firebase settings later
+
+The installer keeps your `google-services.json` as `google-services.prod.json` in the `prism-setup` folder. It only asks for the file when that copy is missing. So if you later add fingerprints or change sign-in settings in Firebase:
+
+1. Download `google-services.json` again from your Android app's settings in Firebase.
+2. Save it over `prism-setup/google-services.prod.json`, using that exact name.
+3. Run `bash install.sh` again and build the apps again.
 
 ## Give the phone app to participants
 
@@ -180,14 +190,16 @@ When you're done, turn off **Wireless debugging** on the watch to save battery.
 
 Open PRISM on the watch and tap **Start**. Allow the microphone and body sensors, then tap **Start** again. Allow body sensors **all the time**, then tap **Start** a third time. The app doesn't carry on by itself after each permission.
 
-The watch only receives the study settings while PRISM is open on it. Open PRISM on the watch before the participant starts a session on the phone. If the watch shows **Syncing config…**, keep PRISM open on both the phone and the watch until it finishes.
+A session started on the phone doesn't start the watch. To record with the watch, open PRISM on the phone first, then start the session from the watch. The watch then asks the phone for the study settings and starts the phone's session too. If the watch shows **Syncing config…**, keep PRISM open on the phone until it finishes.
 
 ## Health Connect
 
-If a study collects heart-rate variability or skin temperature, the phone app reads them from [Health Connect](https://support.google.com/android/answer/12201227), Android's store for health data. PRISM doesn't measure them itself. They're there only if another app, such as the watch's own companion app, saves them to Health Connect.
+When a study has the watch's **Heart Rate** or **Temperature** setting turned on, the phone app also reads heart-rate variability and skin temperature from [Health Connect](https://support.google.com/android/answer/12201227), Android's store for health data. PRISM doesn't measure these itself. They're there only if another app, such as the watch's own companion app, saves them to Health Connect.
+
+These Health Connect readings are separate from what the watch app records with its own sensors. The watch app doesn't record temperature yet, even with **Temperature** on.
 
 - Health Connect is built into Android 14 and newer. On older phones the app shows **Please use Android 14+ for Health Data**, so give participants in these studies a phone with Android 14 or newer.
-- When the participant opens the recording screen of a study that collects health data, PRISM asks for access to the readings the study collects. The participant should allow all of them.
+- When the participant opens the recording screen of such a study, PRISM asks for access to the health readings. The participant should allow all of them.
 - The participant can check or change this later in the phone's settings, under **Health Connect → App permissions → PRISM**. The exact path differs between phones.
 
 If the participant doesn't allow access, PRISM still records audio and ratings, but the health readings are missing.
