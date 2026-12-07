@@ -18,7 +18,7 @@ This page is for the PRISM experimenter trial on the AFHI test server. Steps can
 
 **Use mock participants only** (yourself or your team). This is a test server. Don't collect data from real study participants.
 
-**Problems or questions:** [open an issue][new-issue] on GitHub. See [Part 5](#report).
+**Problems or questions:** [open an issue][new-issue] on GitHub. Issues are public, so never post passwords or email addresses there. See [Part 5](#report).
 
 This page has five parts:
 
@@ -46,7 +46,7 @@ The dashboard's help links open the other guides on this website. Those are writ
 ### Step 1. Sign up
 
 1. Enter your work email and a password of **at least 6 characters**. Click **Sign up with Email**.
-2. Click the link in the verification email. Check spam. No email after 10 minutes? Click **Sign up with Email** again to resend it, or [open an issue][new-issue] and we'll verify you by hand.
+2. Click the link in the verification email. Check spam. No email after 10 minutes? Click **Sign up with Email** again to resend it, or [open an issue][new-issue] and we'll verify you by hand. Don't post your email there: we'll reply in the issue.
 3. Back on the dashboard, click **Sign in with Email**.
 
 ### Step 2. Create an experiment
@@ -54,7 +54,7 @@ The dashboard's help links open the other guides on this website. Those are writ
 Click **Set up** on your first visit, or the **+** button on the experiment list. Then:
 
 | Step | What to do |
-|:-----|:-----------|
+|:---|:---------------|
 | Basics | Name it. Keep the default invite email, including the `{{experiment_link}}` line: it becomes the join link. Nothing is sent yet: you send the invite in Step 4. |
 | Sensors | **Smartphone** is already selected. Make sure **Phone Microphone** and the **Upload Raw Audio** box under it are ticked. Click **Smartwatch**. Make sure **Watch Microphone** and its Upload Raw Audio are ticked, then tick **Watch IMU**, **Heart Rate** and **Temperature**. Leave "Frequency (Hz)": it has no effect yet. Without Phone Microphone, a rating uploads no audio. |
 | ML Models | Tick **YAMNet+ Environment Analysis**. Each rating then gets a sound-scene label, such as "Quiet indoors" or "Speech in traffic". |
@@ -116,7 +116,7 @@ Each row is one file: label, sound-scene label, capture time (your local time) a
 **3. Sign in with the invited Google account.** Pick **exactly the account the invite was sent to**. The app doesn't show which account you used. Android may then open the **Display over other apps** setting: find PRISM, turn it on, and come back. Allow notifications too.
 
 | If you see | It means |
-|:-----------|:---------|
+|:-----|:---------|
 | Not Invited, or Wrong Account | Wrong Google account. Tap the person icon (top right), sign out, sign in with the invited one, tap the link again. |
 | Experiment Unavailable | The experiment isn't active. Tell the researcher. |
 | Link Expired | Ask the researcher to press Email all again. |
@@ -171,7 +171,7 @@ Audio can include the voices of other people nearby. PRISM doesn't collect locat
 The test server is a Google Firebase project run by the Australian Future Hearing Initiative team at Macquarie University.
 
 | What | Where |
-|:-----|:------|
+|:------|:----|
 | Uploaded files (audio, sensor readings) | Google Cloud Storage, **United States** (multi-region) |
 | Experiment settings; participant names and emails; one record per file (rating, sound-scene label, time, size, the phone's or watch's device ID) | Google Cloud Firestore, Sydney |
 | Researcher emails and hashed passwords; participants' Google email, name and profile photo link | Firebase Authentication (Google; no Australian location option) |
@@ -190,7 +190,7 @@ Data is encrypted in transit and at rest.
 File names include the date and time (UTC), rating, participant's user ID, experiment ID and device ID. They don't include names or emails.
 
 | File | What it is |
-|:-----|:-----------|
+|:--|:----------|
 | .wav | Audio clip of up to 30 seconds, ending at the rating. `DEVICE_` in the name says whether it came from the phone or the watch. |
 | .txt | Health Connect readings. Or, with Upload Raw Audio off, a short record of the rating and sound-scene label in place of audio. |
 | .gz | Watch sensor readings: compressed text, one reading per line. Open with any unzip tool. |
@@ -198,7 +198,7 @@ File names include the date and time (UTC), rating, participant's user ID, exper
 ### Deleting data
 
 - **Removing a participant** deletes their uploaded files and records. **Deleting an experiment** deletes all of its data.
-- **After the trial**, the AFHI team deletes all trial experiments, uploaded files and participant sign-in accounts by \[deletion date\]. Server logs expire on their own after 30 days. Mailgun keeps its own delivery logs. Download anything you want to keep before \[deletion date\]. Your own dashboard account stays. [Open an issue][new-issue] if you want it deleted.
+- **After the trial**, the AFHI team deletes all trial experiments, uploaded files and participant sign-in accounts by \[deletion date\]. Server logs expire on their own after 30 days. Mailgun keeps its own delivery logs. Download anything you want to keep before \[deletion date\]. Your own dashboard account stays. [Open an issue][new-issue] if you want it deleted. Don't post your email there: we'll reply in the issue.
 - **Files you download** are yours to delete.
 - **On the devices:** uninstalling the app removes what it stored on the phone. The watch keeps copies of its audio clips until PRISM is uninstalled from it.
 
@@ -206,7 +206,7 @@ File names include the date and time (UTC), rating, participant's user ID, exper
 
 ### Known issues
 
-You don't need to report these. Codes in brackets are our issue numbers.
+You don't need to report these. Codes in brackets, like frontend#137, are issue numbers in our code repositories, not on this website.
 
 **Dashboard**
 
@@ -252,6 +252,6 @@ Include:
 - **A screenshot** or photo of the screen. Hide any email addresses in it first.
 - **Which experiment:** its name only.
 
-**Never post passwords or participants' emails**, in the text or in a screenshot.
+**Never post passwords or email addresses**, yours or a participant's, in the text or in a screenshot.
 
 [new-issue]: https://github.com/Australian-Future-Hearing-Initiative/prism-docs/issues/new
