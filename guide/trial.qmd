@@ -17,7 +17,7 @@ Follow the [Researcher Guide](user.qmd) and the [Participant Guide](participant.
 - **Use mock participants only:** yourself or your team. This is a test server. Don't collect data from real study participants.
 - **Use two accounts:** your work email for the dashboard, and a personal Gmail on the phone. The phone app only signs in with Google, and university Google accounts may be blocked in outside apps.
 - **Phone:** Android 8 or newer (14 or newer for health data).
-- **Watch (optional):** a Wear OS watch paired to the phone, with the PRISM watch app installed by the AFHI team.
+- **Watch (optional):** a watch with Wear OS 4 or newer, paired to the phone, with the PRISM watch app installed by the AFHI team.
 
 ## The test server
 
@@ -42,6 +42,7 @@ The test server is a Google Firebase project run by the AFHI team at Macquarie U
 
 - Uploaded files (audio and sensor readings) are stored in the **United States**.
 - Experiment settings, participant names and emails, and a record of each file are stored in Sydney.
+- Sign-in accounts (your dashboard email and participants' Google accounts) are held by Firebase Authentication, which doesn't let us choose where they're stored.
 - Invite emails are sent through Mailgun, in the **United States**.
 - The AFHI team can see all data on the test server, to support the trial and fix problems.
 
@@ -59,7 +60,7 @@ The test server is a Google Firebase project run by the AFHI team at Macquarie U
 - Failed uploads aren't sent again. Stay on Wi-Fi or mobile data during sessions.
 - A tap while the previous rating is still uploading is lost. Wait for the "... uploaded!" message.
 - Some watch audio or sensor readings can be lost between the watch and the phone. Keep the phone app open and the watch close to the phone.
-- **Download all** gets only the newest 200 files, without a warning. Filter by date to get the rest.
+- **Download all** gets only the newest 200 files, and may not warn you. Filter by date to get the rest.
 - The first invite to a new address can take about 10 minutes. Check spam.
 
 ## Problems or questions
