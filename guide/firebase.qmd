@@ -26,25 +26,21 @@ PRISM collects audio and health data from participants. Most of it is stored in 
 
 ### What the app uploads
 
-While a recording session is open, the participant's phone records audio continuously. Each time the participant presses a rating button, the app uploads:
+While a recording session is open, and if the experiment has **Phone Microphone** on, the participant's phone records audio continuously. Each time the participant presses a rating button, on the phone or the watch, the app uploads:
 
-- An unprocessed audio clip of up to 30 seconds, ending at the button press.
-- Heart-rate variability and skin temperature readings from the previous 30 minutes, if the participant has allowed access to Android Health Connect.
-- If a watch is used, an audio clip from the watch, plus its accelerometer, gyroscope, heart-rate and ambient-temperature readings.
+- An unprocessed audio clip of up to 30 seconds, ending at the button press. If **Upload Raw Audio** is off, the app sends a short text record of the rating and sound classification instead, and no audio. If **Phone Microphone** is off, a rating on the phone uploads no audio and no rating.
+- Readings from Android Health Connect for the previous 30 minutes, if the participant allowed access (Android 14 or newer): heart-rate variability if the experiment has **Heart Rate** on, and skin temperature if it has **Temperature** on. These readings come from any app on the phone that writes them to Health Connect.
+- If the participant rates on the watch: the watch's audio clip (or, with the watch's Upload Raw Audio off, a text record of the rating), plus the accelerometer, gyroscope and heart-rate readings since the previous watch rating, for the sensors the experiment turns on. The watch doesn't record temperature yet.
 
 PRISM doesn't collect location data, and its apps and Research Portal don't use analytics or crash reporting.
-
-::: {.callout-warning}
-The **Upload Raw Audio** and other sensor settings in the Research Portal don't currently change what the app collects; everything listed above is uploaded with every rating.
-:::
 
 ### Where data is stored
 
 | Where | What's stored |
 |---|---|
 | **Firebase Authentication** | Researchers' email addresses and password hashes. Participants' Google account email, name and profile photo URL, from signing in to the app with Google. |
-| **Cloud Firestore** (database) | Experiment settings. Participants' names, email addresses and invitation status. A record of each uploaded file: rating, sound classification, time, size and the phone's Android device ID. |
-| **Cloud Storage** (files) | The uploaded files. File names include the date and time, rating, participant's user ID, experiment ID and Android device ID, but not the participant's name or email address. |
+| **Cloud Firestore** (database) | Experiment settings. Participants' names, email addresses and invitation status. A record of each uploaded file: rating, sound classification, time, size and the Android device ID of the phone or watch that made it. |
+| **Cloud Storage** (files) | The uploaded files. File names include the date and time (UTC), the rating (for watch sensor files, the sensor name), participant's user ID, experiment ID and the phone's or watch's Android device ID, but not the participant's name or email address. |
 | **Cloud Logging** | Server logs containing participants' user IDs and device IDs, kept for 30 days by default. |
 | **Participant's phone** | Audio recorded since the last rating, which is deleted when the session ends. Files that failed to upload stay on the phone and are never sent again. Uninstalling the app deletes them. Watch files that failed to upload are deleted the next time the app starts. Uploaded files are deleted. Sound classification runs on the phone. |
 | **Participant's watch** | Audio clips, which the watch app doesn't currently delete. The watch uploads nothing directly; its data goes via the phone. |
@@ -56,7 +52,7 @@ The **Upload Raw Audio** and other sensor settings in the Research Portal don't 
 
 - **Location:** you choose where Firestore and Cloud Storage keep data when you set them up in Steps 10 and 11 (this guide uses `australia-southeast1`, Sydney), and you can't change it later. Firebase Authentication doesn't offer a choice of location. See [Firebase locations](https://firebase.google.com/docs/projects/locations).
 - **Security:** Firestore and Cloud Storage encrypt data in transit and at rest. Anyone with access to your Firebase project or service account key can see all study data, so keep that group small.
-- **Retention and withdrawal:** data stays until you delete it. Removing a participant in the Research Portal deletes their uploaded files and records, and deleting an experiment deletes all of its data. Participants' sign-in accounts aren't deleted automatically (delete them under **Authentication** in the Firebase console), and you'll need to delete any downloaded copies yourself. Participants can't delete their data or leave an experiment from the app, so your withdrawal procedure should ask them to contact you.
+- **Retention and withdrawal:** data stays until you delete it. Removing a participant in the Research Portal deletes their uploaded files and records, and deleting an experiment deletes all of its data. Participants' sign-in accounts aren't deleted automatically (delete them under **Authentication** in the Firebase console), and you'll need to delete any downloaded copies yourself. Participants can't delete their data or leave an experiment from the app, so your withdrawal procedure should ask them to contact you. The app's profile screen has a **Delete account** button: it deletes the participant's sign-in account at once, without asking, but not their data, and the app can then no longer upload.
 
 ## Create a Firebase project
 
