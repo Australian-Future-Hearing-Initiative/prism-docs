@@ -23,7 +23,7 @@ This page covers:
 - [Deploy to Google Cloud](developer.qmd#deploy-to-google-cloud) first. The apps need its Cloud Functions to join a study, and its Firebase Hosting site for invitation links.
 - In your Firebase project, register the Android app and turn on Google sign-in ([Firebase Setup](firebase.qmd), Steps 9 and 13).
 - Have the files and keys the installer asks for ready, even if you only build the apps: the service account key, `google-services.json`, the Web API Key and your email settings ([Gather your credentials](developer.qmd#gather-your-credentials)).
-- The installer downloads PRISM's code from private GitHub repositories. On your computer, run `gh auth login` and answer **Yes** when it asks to authenticate Git, as in [Step 2](developer.qmd#step-2-sign-in-to-google-cloud-firebase-and-github) of the cloud deploy.
+- Download PRISM's code to your computer, as in [Clone the repository](developer.qmd#clone-the-repository).
 
 ## Tools you need
 
@@ -34,7 +34,7 @@ Build the apps on a Mac or Linux computer, not in Cloud Shell. You need:
 | [Flutter](https://docs.flutter.dev/install/archive) | **3.44.9** | Flutter 3.47 and newer refuse the phone app's build files. |
 | Java JDK | **17** | For example [Temurin 17](https://adoptium.net/temurin/releases/?version=17), or the JDK that comes with Android Studio. |
 | Android SDK | Platforms 34, 35 and 36, NDK `27.0.12077973`, CMake `3.22.1`, platform-tools | Install them with [Android Studio](https://developer.android.com/studio)'s SDK Manager. Platform-tools includes `adb`. |
-| Git, [GitHub CLI](https://cli.github.com/) and Python 3 | Any recent version | |
+| Git and Python 3 | Any recent version | |
 
 Add platform-tools to your `PATH` so you can run `adb`. For example, on a Mac:
 
@@ -58,7 +58,7 @@ Then run `flutter doctor` and fix anything it reports under **Android toolchain*
 
 ## Build the apps
 
-From the `prism-setup` folder, run the installer:
+From the `prism` folder, run the installer:
 
 ```bash
 bash install.sh
@@ -76,8 +76,8 @@ The installer prints where each file is saved:
 
 | App | File |
 |---|---|
-| Phone | `prism-setup/prism-flutter-app/build/app/outputs/flutter-apk/app-release.apk` |
-| Watch | `prism-setup/prism-wearos-app/app/build/outputs/apk/release/app-release.apk` |
+| Phone | `prism/phone/build/app/outputs/flutter-apk/app-release.apk` |
+| Watch | `prism/watch/app/build/outputs/apk/release/app-release.apk` |
 
 Both files have the same name, so rename them before you share them, for example to `prism-phone.apk` and `prism-watch.apk`.
 
@@ -94,21 +94,21 @@ Every Android app has a **package name**, such as `com.yourorg.prism`, and is **
 
 The installer handles this for you. It takes the package name from your `google-services.json` and uses it for both apps, and it signs both apps with the same key.
 
-What you must do is **keep that key**. Back up these two files from the `prism-setup` folder somewhere safe and private:
+What you must do is **keep that key**. Back up these two files from the `prism` folder somewhere safe and private:
 
-- `prism-flutter-app/android/app/android-prism-signing-keystore.prod.jks`
-- `prism-flutter-app/android/key.prod.properties` (the key's password)
+- `phone/android/app/android-prism-signing-keystore.prod.jks`
+- `phone/android/key.prod.properties` (the key's password)
 
-Both files sit inside the `prism-flutter-app` folder that the installer downloads. Running the installer again keeps them. Deleting that folder deletes them, so back them up first.
+Both files sit inside the `phone` folder. Running the installer again keeps them. Deleting the `prism` folder, for example to clone it again, deletes them, so back them up first.
 
 If you lose them, you can't update the apps on participants' devices. Participants would have to uninstall and reinstall, which deletes any recordings still on the phone. You'd also have to add the new key's fingerprints in Firebase.
 
 ### If you change Firebase settings later
 
-The installer keeps your `google-services.json` as `google-services.prod.json` in the `prism-setup` folder. It only asks for the file when that copy is missing. So if you later add fingerprints or change sign-in settings in Firebase:
+The installer keeps your `google-services.json` as `google-services.prod.json` in the `prism` folder. It only asks for the file when that copy is missing. So if you later add fingerprints or change sign-in settings in Firebase:
 
 1. Download `google-services.json` again from your Android app's settings in Firebase.
-2. Save it over `prism-setup/google-services.prod.json`, using that exact name.
+2. Save it over `prism/google-services.prod.json`, using that exact name.
 3. Run `bash install.sh` again and build the apps again.
 
 ## Give the phone app to participants

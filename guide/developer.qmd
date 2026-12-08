@@ -77,10 +77,6 @@ Both paths use your Firebase project for accounts and data. Running locally does
 
 You need these for either path.
 
-### Access to the PRISM code
-
-The setup scripts download PRISM's code from GitHub. These repositories are private, so you need a GitHub account that AFHI has given access to.
-
 ### A Firebase project
 
 Follow the [Firebase Setup](firebase.qmd) guide first. You will need your **Web API Key** from that guide.
@@ -111,7 +107,7 @@ Invitations are sent from `mail@` your sending domain, for example `mail@mg.exam
 
 ## Deploy to Google Cloud
 
-The `deploy_stack.sh` script in [`prism-setup`](https://github.com/Australian-Future-Hearing-Initiative/prism-setup) puts PRISM into your own Google Cloud project, the one behind your Firebase project. It deploys three parts:
+The `deploy_stack.sh` script in [`prism`](https://github.com/Australian-Future-Hearing-Initiative/prism) puts PRISM into your own Google Cloud project, the one behind your Firebase project. It deploys three parts:
 
 - **Backend** to **Cloud Run**, a Google service that runs it on demand. See [Backend billing](#backend-billing) for what this costs.
 - **Research Portal** to **Firebase Hosting**, at `https://YOUR_PROJECT_ID.web.app`.
@@ -133,7 +129,7 @@ Check that you have:
 | `mailgun-api-key` | Your Mailgun API key. |
 | `mailgun-authorized-domain` | Your Mailgun sending domain, for example `mg.example.org`. |
 | `firebase-api-key` | Your Firebase **Web API Key**. |
-| `firebase-service-account-key` | Your service account key file. The script reads it from a file (see [Step 3](#step-3-download-prism-setup)) or asks you to paste its contents. |
+| `firebase-service-account-key` | Your service account key file. The script reads it from a file (see [Step 3](#step-3-download-prism)) or asks you to paste its contents. |
 
 ::: {.callout-note}
 The scripts and backend are set up for the `australia-southeast1` (Sydney) region. Create Firestore and Storage there, and keep the default region when the script asks. Other regions need extra changes that this guide doesn't cover yet.
@@ -145,9 +141,9 @@ Go to <https://shell.cloud.google.com> and sign in with your Owner account.
 
 Cloud Shell closes after an hour without activity. Your home folder is kept, but other files (such as anything in `/tmp`) are lost.
 
-### Step 2: Sign in to Google Cloud, Firebase and GitHub
+### Step 2: Sign in to Google Cloud and Firebase
 
-Run these three commands. You need to do this once per Cloud Shell session.
+Run these two commands. You need to do this once per Cloud Shell session.
 
 ```bash
 gcloud auth login
@@ -161,35 +157,29 @@ firebase login --no-localhost
 
 Open the link it prints, sign in, and paste the code back into Cloud Shell.
 
+### Step 3: Download PRISM
+
 ```bash
-gh auth login
+git clone https://github.com/Australian-Future-Hearing-Initiative/prism.git
+cd prism
 ```
 
-Choose **GitHub.com → HTTPS → Login with a web browser**. When asked whether to authenticate Git with your GitHub credentials, answer **Yes**, because the script uses Git to download PRISM's code.
-
-### Step 3: Download `prism-setup`
+To skip pasting the service account key later, upload it now. In Cloud Shell, click **More (⋮) → Upload** and choose your key file. It arrives in your home folder. Move it into `prism` with the name the script looks for:
 
 ```bash
-gh repo clone Australian-Future-Hearing-Initiative/prism-setup -- --depth 1
-cd prism-setup
-```
-
-To skip pasting the service account key later, upload it now. In Cloud Shell, click **More (⋮) → Upload** and choose your key file. It arrives in your home folder. Move it into `prism-setup` with the name the script looks for:
-
-```bash
-mv ~/YOUR_KEY_FILE.json ~/prism-setup/serviceAccountKey.prod.json
+mv ~/YOUR_KEY_FILE.json ~/prism/serviceAccountKey.prod.json
 ```
 
 The script checks that the key belongs to your project before it uses it. Once the deploy has finished, delete the file from Cloud Shell, since the key is then stored in Secret Manager:
 
 ```bash
-rm ~/prism-setup/serviceAccountKey.prod.json
+rm ~/prism/serviceAccountKey.prod.json
 ```
 
 ### Step 4: Run the deploy script
 
 ```bash
-cd ~/prism-setup
+cd ~/prism
 bash deploy_stack.sh
 ```
 
@@ -197,7 +187,7 @@ Answer the prompts:
 
 | Prompt | What to enter |
 |---|---|
-| Which environment | `2` (**production**). This deploys the released code from the `main` branch. (`1` deploys `staging`, AFHI's work in progress.) |
+| Which environment | `2` (**production**). Both choices deploy the release you cloned. The choice only changes which key file the script looks for: `serviceAccountKey.prod.json` for production (see Step 3). |
 | GCP Project ID | Your Firebase project ID, for example `prism-mylab-1a2b3`. Find it in the Firebase Console under **Settings → General**. |
 | GCP Region | Press **Enter** to keep `australia-southeast1`. |
 | Firebase Project ID | The same project ID again. |
@@ -214,9 +204,9 @@ Then the script:
 1. Turns on the Google Cloud services it needs: Cloud Run, Artifact Registry, Secret Manager and Cloud Build.
 2. Lets Cloud Run read the secrets, and lets Cloud Build deploy to Cloud Run.
 3. Saves the five secrets in Secret Manager.
-4. Builds the backend from `main` and deploys it to Cloud Run, with instance-based billing (see [Backend billing](#backend-billing)).
+4. Builds the backend from the release you cloned and deploys it to Cloud Run, with instance-based billing (see [Backend billing](#backend-billing)).
 5. Deploys PRISM's Firestore and Storage **security rules**, which decide what the phone app may read and write, and the Firestore indexes.
-6. Installs Flutter 3.44.9 in your Cloud Shell home folder, builds the Research Portal from `main` so it talks to your Cloud Run backend, and deploys it to Firebase Hosting. If Flutter 3.44.9 is already there, it skips the install. If another Flutter version is there, for example from an earlier deploy, it replaces it, which takes a few more minutes.
+6. Installs Flutter 3.44.9 in your Cloud Shell home folder, builds the Research Portal from the release you cloned so it talks to your Cloud Run backend, and deploys it to Firebase Hosting. If Flutter 3.44.9 is already there, it skips the install. If another Flutter version is there, for example from an earlier deploy, it replaces it, which takes a few more minutes.
 7. Installs Python 3.12 if needed and deploys the Cloud Functions.
 8. Prints your backend address, its API docs address and your Research Portal address.
 
@@ -265,18 +255,18 @@ To test the full study flow, you also need the phone app. See [Install the Apps]
 In Cloud Shell, sign in again (Step 2) if the session restarted, then run:
 
 ```bash
-cd prism-setup
+cd prism
 git pull
 bash deploy_stack.sh
 ```
 
-Choose `2` (production) again. The script downloads the latest `main` code and redeploys everything, including the security rules. Your secrets are kept. It also sets the backend back to instance-based billing, unless you start it with `BACKEND_BILLING=request` (see [Backend billing](#backend-billing)).
+`git pull` downloads the latest release. Choose `2` (production) again. The script redeploys everything, including the security rules. Your secrets are kept. It also sets the backend back to instance-based billing, unless you start it with `BACKEND_BILLING=request` (see [Backend billing](#backend-billing)).
 
 To change a secret, for example a mistyped Mailgun key: in the Google Cloud Console, open **Security → Secret Manager**, select the secret and add a **New version**. Then run `deploy_stack.sh` again so the backend uses it.
 
 ## Run locally (development and testing)
 
-This path runs the backend and Research Portal in Docker on your own computer, using the `install.sh` script in [`prism-setup`](https://github.com/Australian-Future-Hearing-Initiative/prism-setup). Use it to try PRISM or to work on its code.
+This path runs the backend and Research Portal in Docker on your own computer, using the `install.sh` script in [`prism`](https://github.com/Australian-Future-Hearing-Initiative/prism). Use it to try PRISM or to work on its code.
 
 It stops when you stop Docker or turn off your computer. It doesn't deploy the Cloud Functions or Firebase Hosting that the phone app and invitation links need. For a real study, [deploy to Google Cloud](#deploy-to-google-cloud).
 
@@ -287,24 +277,15 @@ Ensure the following are installed and running:
 - [**Docker Desktop**](https://www.docker.com/products/docker-desktop/) - must be installed and **running**!
 - [**Git** for Windows](https://git-scm.com/download/win), or for Mac and Linux git is pre-installed.
 - **Python 3**, which the installer uses to check your files.
-- The [**GitHub CLI**](https://cli.github.com/) (`gh`).
 - Everything in [Before you start](#before-you-start).
 
 ### 2. Clone the repository
 
-PRISM's repositories are private, so sign in to GitHub first:
+Download the repository and move into the folder:
 
 ```bash
-gh auth login
-```
-
-Choose **GitHub.com → HTTPS → Login with a web browser**. When asked whether to authenticate Git with your GitHub credentials, answer **Yes**, because the installer uses Git to download PRISM's code.
-
-Then download the repository and move into the folder:
-
-```bash
-git clone https://github.com/Australian-Future-Hearing-Initiative/prism-setup.git
-cd prism-setup
+git clone https://github.com/Australian-Future-Hearing-Initiative/prism.git
+cd prism
 ```
 
 ### 3. Gather your credentials
@@ -325,7 +306,7 @@ Save your Gmail address and the App Password. Gmail allows up to 100 emails a da
 
 ### 4. Run the installer
 
-Run the install script from the `prism-setup` folder:
+Run the install script from the `prism` folder:
 
 ```bash
 bash install.sh
@@ -333,7 +314,7 @@ bash install.sh
 
 When it asks:
 
-- **Which environment:** choose **production**. This uses the released code from the `main` branch. (**staging** is AFHI's work in progress.)
+- **Which environment:** choose **production**. Both choices install the release you cloned. The choice only picks which saved Firebase files and signing key the installer uses. These pages assume production.
 - **Cloud Functions region:** press **Enter** to keep `australia-southeast1`.
 - **Firebase Android App ID:** press **Enter** to skip. It's only needed for Firebase App Distribution.
 - **Build the Android app** and **build the WearOS app:** choose **No**, unless you are building the apps (see [Install the Apps](apps.qmd)).
@@ -346,14 +327,14 @@ The installer builds the Docker containers, starts them, and opens the Research 
 To stop the services:
 
 ```bash
-cd prism-setup
+cd prism
 docker compose down
 ```
 
 To start them again (without rebuilding):
 
 ```bash
-cd prism-setup
+cd prism
 docker compose up -d
 ```
 
@@ -361,7 +342,7 @@ Then open <http://localhost:3000> for the Research Portal. The backend API docs 
 
 ### Without Docker
 
-If you prefer to run and develop the services independently without Docker, follow the manual instructions documented at [prism-flutter-backend repo](https://github.com/Australian-Future-Hearing-Initiative/prism-flutter-backend) and the [prism-flutter-web-frontend repo](https://github.com/Australian-Future-Hearing-Initiative/prism-flutter-web-frontend).
+If you prefer to run and develop the services independently without Docker, follow the manual instructions documented in the [`backend` folder](https://github.com/Australian-Future-Hearing-Initiative/prism/tree/main/backend) and the [`frontend` folder](https://github.com/Australian-Future-Hearing-Initiative/prism/tree/main/frontend).
 
 ## Build the phone and watch apps
 
