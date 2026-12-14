@@ -21,11 +21,7 @@ website:
         text: Participant Guide
       - href: guide/extended.qmd
         text: Other Tools
-        
-  google-analytics:
-    tracking-id: "G-XXXXXXXX"
-    storage: cookies
-    anonymize-ip: true
+
   repo-url: https://github.com/Australian-Future-Hearing-Initiative/prism-docs
   repo-actions: [edit]
 
