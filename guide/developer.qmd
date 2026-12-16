@@ -159,10 +159,16 @@ Open the link it prints, sign in, and paste the code back into Cloud Shell.
 
 ### Step 3: Download PRISM
 
+Pick a release on the [Releases page](https://github.com/Australian-Future-Hearing-Initiative/prism/releases), for example `v1.5.0`, and download it:
+
 ```bash
-git clone https://github.com/Australian-Future-Hearing-Initiative/prism.git
+git clone --branch RELEASE https://github.com/Australian-Future-Hearing-Initiative/prism.git
 cd prism
 ```
+
+Replace `RELEASE` with the release you picked. Always install a release: the `main` branch is where development happens, so it can hold unfinished changes.
+
+Git then says the folder is in a "detached HEAD" state. That is expected: a release is a fixed snapshot, not a branch that moves. `git describe --tags` shows which release the folder holds.
 
 To skip pasting the service account key later, upload it now. In Cloud Shell, click **More (⋮) → Upload** and choose your key file. It arrives in your home folder. Move it into `prism` with the name the script looks for:
 
@@ -256,11 +262,19 @@ In Cloud Shell, sign in again (Step 2) if the session restarted, then run:
 
 ```bash
 cd prism
-git pull
+git status
+git fetch --tags
+git checkout NEW_RELEASE
 bash deploy_stack.sh
 ```
 
-`git pull` downloads the latest release. Choose `2` (production) again. The script redeploys everything, including the security rules. Your secrets are kept. It also sets the backend back to instance-based billing, unless you start it with `BACKEND_BILLING=request` (see [Backend billing](#backend-billing)).
+Replace `NEW_RELEASE` with the release to move to; the [Releases page](https://github.com/Australian-Future-Hearing-Initiative/prism/releases) says what changed in each one. `git status` should report nothing to commit; if it lists changed files, see **Local changes** below. `git fetch --tags` downloads the list of releases, and `git checkout` switches the folder to the one you name. To go back, check out the release you had before. `git pull` does not update: the folder is on a release, not a branch, so there is nothing for it to pull.
+
+Choose `2` (production) again. The script redeploys everything, including the security rules. Your secrets are kept. It also sets the backend back to instance-based billing, unless you start it with `BACKEND_BILLING=request` (see [Backend billing](#backend-billing)).
+
+**Back up your credentials.** The files the scripts create in the `prism` folder are ignored by git, so changing releases leaves them alone: `.env`, `serviceAccountKey*.json`, `google-services*.json`, the generated config in `.env-config/`, the Android signing keystores (`*.jks`) in `phone/android/app/` and `watch/app/`, and their `key*.properties` password files in `phone/android/`. Keep a copy of them outside the folder anyway. Android installs an app update only if it is signed with the same key as the installed app, so a lost keystore or password means participants must uninstall and reinstall the apps.
+
+**Local changes.** The local installer (`install.sh`) edits a few tracked files each time it runs: `backend/Dockerfile`, `backend/.dockerignore`, `frontend/Dockerfile` and `watch/app/build.gradle.kts`. `git checkout` keeps an edited file when the new release leaves that file unchanged, and stops without changing anything when the new release changes it too. In that case run `git stash` to set the edits aside, then run `git checkout` again. The installer makes its edits again on its next run. If you also changed files yourself, `git stash pop` brings your changes back.
 
 To change a secret, for example a mistyped Mailgun key: in the Google Cloud Console, open **Security → Secret Manager**, select the secret and add a **New version**. Then run `deploy_stack.sh` again so the backend uses it.
 
@@ -281,12 +295,14 @@ Ensure the following are installed and running:
 
 ### 2. Clone the repository
 
-Download the repository and move into the folder:
+Download a release (see [Step 3: Download PRISM](#step-3-download-prism) for choosing one) and move into the folder:
 
 ```bash
-git clone https://github.com/Australian-Future-Hearing-Initiative/prism.git
+git clone --branch RELEASE https://github.com/Australian-Future-Hearing-Initiative/prism.git
 cd prism
 ```
+
+To work on PRISM's code instead, leave out `--branch RELEASE`. You then get `main`, where development happens.
 
 ### 3. Gather your credentials
 
