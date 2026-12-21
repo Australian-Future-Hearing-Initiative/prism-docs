@@ -82,7 +82,7 @@ Build rule-based triggers automating model inference and user prompt generation 
 | **Temperature** | Celsius (°C) | `>`, `<`, `=` | Wake YAMNet+ / WONU, or Launch Form | e.g., `-10 - 50 °C` |
 
 ### Step 8: Customise Feedback Buttons
-Configure simple categorical labels for ecological momentary self-reports presented to users during an assessment moment (default labels: *Good*, *Okay*, *Poor*).
+Configure simple categorical labels for ecological momentary self-reports presented to users during an assessment moment (default labels: *Easy*, *OK*, *Hard*).
 
 ![Feedback Buttons](images/image12.png)
 

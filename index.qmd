@@ -47,7 +47,7 @@ PRISM is built around the methodology of **Ecological Momentary Assessment (EMA)
 In a PRISM experiment, participants carry a smartphone (and optionally a smartwatch) that:
 
 1. **Captures a brief audio snapshot**, a short recording of the acoustic environment.
-2. **Prompts a self-report**, the participant rates their current listening experience via simple feedback buttons (by default *Good*, *Okay* and *Poor*).
+2. **Prompts a self-report**, the participant rates their current listening experience via simple feedback buttons (by default *Easy*, *OK* and *Hard*).
 3. **Collects wearable sensor data**, physiological and inertial signals that provide additional context about the listener's state and activity.
 
 This approach provides ecologically valid, time-stamped, multi-modal data that links *subjective* hearing difficulty to *objective* environmental and physiological measurements.
