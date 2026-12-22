@@ -58,7 +58,7 @@ Then run `flutter doctor` and fix anything it reports under **Android toolchain*
 
 ## Build the apps
 
-From the `prism` folder, run the installer:
+From the `crema` folder, run the installer:
 
 ```bash
 bash install.sh
@@ -76,8 +76,8 @@ The installer prints where each file is saved:
 
 | App | File |
 |---|---|
-| Phone | `prism/phone/build/app/outputs/flutter-apk/app-release.apk` |
-| Watch | `prism/watch/app/build/outputs/apk/release/app-release.apk` |
+| Phone | `crema/phone/build/app/outputs/flutter-apk/app-release.apk` |
+| Watch | `crema/watch/app/build/outputs/apk/release/app-release.apk` |
 
 Both files have the same name, so rename them before you share them, for example to `prism-phone.apk` and `prism-watch.apk`.
 
@@ -94,21 +94,21 @@ Every Android app has a **package name**, such as `com.yourorg.prism`, and is **
 
 The installer handles this for you. It takes the package name from your `google-services.json` and uses it for both apps, and it signs both apps with the same key.
 
-What you must do is **keep that key**. Back up these two files from the `prism` folder somewhere safe and private:
+What you must do is **keep that key**. Back up these two files from the `crema` folder somewhere safe and private:
 
 - `phone/android/app/android-prism-signing-keystore.prod.jks`
 - `phone/android/key.prod.properties` (the key's password)
 
-Both files sit inside the `phone` folder. Running the installer again keeps them. Deleting the `prism` folder, for example to clone it again, deletes them, so back them up first.
+Both files sit inside the `phone` folder. Running the installer again keeps them. Deleting the `crema` folder, for example to clone it again, deletes them, so back them up first.
 
 If you lose them, you can't update the apps on participants' devices. Participants would have to uninstall and reinstall, which deletes any recordings still on the phone. You'd also have to add the new key's fingerprints in Firebase.
 
 ### If you change Firebase settings later
 
-The installer keeps your `google-services.json` as `google-services.prod.json` in the `prism` folder. It only asks for the file when that copy is missing. So if you later add fingerprints or change sign-in settings in Firebase:
+The installer keeps your `google-services.json` as `google-services.prod.json` in the `crema` folder. It only asks for the file when that copy is missing. So if you later add fingerprints or change sign-in settings in Firebase:
 
 1. Download `google-services.json` again from your Android app's settings in Firebase.
-2. Save it over `prism/google-services.prod.json`, using that exact name.
+2. Save it over `crema/google-services.prod.json`, using that exact name.
 3. Run `bash install.sh` again and build the apps again.
 
 ## Give the phone app to participants
