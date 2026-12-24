@@ -18,6 +18,7 @@ During a session, the participant taps a button to rate how hard it is to hear. 
 
 - A computer with a current web browser.
 - Your lab's Research Portal address.
+- Your email address on your lab's allow-list. Ask whoever runs your lab's PRISM to add it before you sign up.
 - A download link for the PRISM app. PRISM isn't in the Google Play Store. Ask whoever runs your lab's PRISM for the link.
 - For each participant:
   - An Android phone with Android 8 or newer. Health Connect data needs Android 14 or newer.
