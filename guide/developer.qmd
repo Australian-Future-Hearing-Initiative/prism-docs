@@ -185,7 +185,7 @@ rm ~/crema/serviceAccountKey.prod.json
 ### Step 4: Run the deploy script
 
 ```bash
-cd ~/prism
+cd ~/crema
 bash deploy_stack.sh
 ```
 
