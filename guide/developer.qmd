@@ -253,6 +253,16 @@ Only researchers on the allow-list can use the Research Portal. The list starts 
 1. In the Firebase Console, open **Databases & Storage → Firestore** and click **Start collection**. Name the collection `allowedResearchers`.
 2. Add one document per researcher, with their email address in lower case as the **Document ID**. The fields inside don't matter.
 
+For example, a list with two researchers looks like this:
+
+```text
+allowedResearchers              (collection)
+├── jane.smith@example.edu      (document)
+└── sam.lee@example.edu         (document)
+```
+
+An address with capital letters, such as `Jane.Smith@example.edu`, won't work.
+
 Changes apply straight away. To remove someone, delete their document.
 
 ### Step 6: Check it works
