@@ -69,7 +69,7 @@ There are two ways to run the Research Portal. For a real study, deploy to Googl
 | **Research Portal address** | `http://localhost:3000`, on your computer only | `https://YOUR_PROJECT_ID.web.app`, from anywhere |
 | **Sets up what the phone app needs** | No | Yes (Cloud Functions and Firebase Hosting) |
 | **Email for invites** | Mailgun or Gmail | Mailgun only |
-| **You run** | `install.sh` on your computer | `deploy_stack.sh` in Google Cloud Shell, in your browser |
+| **You run** | `install.sh` on your computer | `deploy_cloud.sh` in Google Cloud Shell, in your browser |
 
 Both paths use your Firebase project for accounts and data. Running locally doesn't keep study data on your computer. It only changes where the backend and Research Portal run.
 
@@ -107,7 +107,7 @@ Invitations are sent from `mail@` your sending domain, for example `mail@mg.exam
 
 ## Deploy to Google Cloud
 
-The `deploy_stack.sh` script in [`crema`](https://github.com/Australian-Future-Hearing-Initiative/crema) puts PRISM into your own Google Cloud project, the one behind your Firebase project. It deploys three parts:
+The `deploy_cloud.sh` script in [`crema`](https://github.com/Australian-Future-Hearing-Initiative/crema) puts PRISM into your own Google Cloud project, the one behind your Firebase project. It deploys three parts:
 
 - **Backend** to **Cloud Run**, a Google service that runs it on demand. See [Backend billing](#backend-billing) for what this costs.
 - **Research Portal** to **Firebase Hosting**, at `https://YOUR_PROJECT_ID.web.app`.
@@ -186,7 +186,7 @@ rm ~/crema/serviceAccountKey.prod.json
 
 ```bash
 cd ~/crema
-bash deploy_stack.sh
+bash deploy_cloud.sh
 ```
 
 Answer the prompts:
@@ -233,7 +233,7 @@ The Research Portal says **Emails sent successfully** as soon as the emails are 
 To use request-based billing instead, start the script like this:
 
 ```bash
-BACKEND_BILLING=request bash deploy_stack.sh
+BACKEND_BILLING=request bash deploy_cloud.sh
 ```
 
 Do this on every run. A run without it switches the backend back to instance-based billing.
@@ -286,7 +286,7 @@ cd crema
 git status
 git fetch --tags
 git checkout NEW_RELEASE
-bash deploy_stack.sh
+bash deploy_cloud.sh
 ```
 
 Replace `NEW_RELEASE` with the release to move to; the [Releases page](https://github.com/Australian-Future-Hearing-Initiative/crema/releases) says what changed in each one. `git status` should report nothing to commit; if it lists changed files, see **Local changes** below. `git fetch --tags` downloads the list of releases, and `git checkout` switches the folder to the one you name. To go back, check out the release you had before. `git pull` does not update: the folder is on a release, not a branch, so there is nothing for it to pull.
@@ -297,7 +297,7 @@ Choose `2` (production) again. The script redeploys everything, including the se
 
 **Local changes.** The local installer (`install.sh`) edits a few tracked files each time it runs: `backend/Dockerfile`, `backend/.dockerignore`, `frontend/Dockerfile` and `watch/app/build.gradle.kts`. `git checkout` keeps an edited file when the new release leaves that file unchanged, and stops without changing anything when the new release changes it too. In that case run `git stash` to set the edits aside, then run `git checkout` again. The installer makes its edits again on its next run. If you also changed files yourself, `git stash pop` brings your changes back.
 
-To change a secret, for example a mistyped Mailgun key: in the Google Cloud Console, open **Security → Secret Manager**, select the secret and add a **New version**. Then run `deploy_stack.sh` again so the backend uses it.
+To change a secret, for example a mistyped Mailgun key: in the Google Cloud Console, open **Security → Secret Manager**, select the secret and add a **New version**. Then run `deploy_cloud.sh` again so the backend uses it.
 
 ## Run locally (development and testing)
 
