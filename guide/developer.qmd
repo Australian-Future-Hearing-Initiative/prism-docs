@@ -246,7 +246,16 @@ gcloud run services describe prism-backend --region australia-southeast1 --forma
 
 No output means the minimum is 0.
 
-### Step 5: Check it works
+### Step 5: Add your researchers
+
+Only researchers on the allow-list can use the Research Portal. The list starts empty, so add yourself first.
+
+1. In the Firebase Console, open **Databases & Storage → Firestore** and click **Start collection**. Name the collection `allowedResearchers`.
+2. Add one document per researcher, with their email address in lower case as the **Document ID**. The fields inside don't matter.
+
+Changes apply straight away. To remove someone, delete their document.
+
+### Step 6: Check it works
 
 1. Open `https://YOUR_PROJECT_ID.web.app`. Sign up as a researcher, click the link in the verification email, and log in. If the experiment list loads, the Research Portal, backend and Firestore are connected.
 2. Open the backend's API docs address that the script printed (it ends in `/docs`). The page should load.
@@ -257,6 +266,8 @@ No output means the minimum is 0.
 To test the full study flow, you also need the phone app. See [Install the Apps](apps.qmd).
 
 ### Update to a newer version
+
+Before you update, check that all your researchers are on the [allow-list](#step-5-add-your-researchers). Anyone who isn't loses access to the Research Portal.
 
 In Cloud Shell, sign in again (Step 2) if the session restarted, then run:
 
@@ -336,7 +347,7 @@ When it asks:
 - **Build the Android app** and **build the WearOS app:** choose **No**, unless you are building the apps (see [Install the Apps](apps.qmd)).
 - **Start the Docker stack:** choose **Yes**.
 
-The installer builds the Docker containers, starts them, and opens the Research Portal at <http://localhost:3000>.
+The installer builds the Docker containers, starts them, and opens the Research Portal at <http://localhost:3000>. Before you sign up, [add your email address to the allow-list](#step-5-add-your-researchers).
 
 ### 5. Stop and start
 
