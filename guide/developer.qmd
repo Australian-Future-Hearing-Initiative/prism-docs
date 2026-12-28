@@ -221,7 +221,7 @@ If any other step fails, the script stops and shows the error. Fix it and run th
 
 ### Backend billing
 
-Google charges about US$0.08 for each hour the backend runs. It starts when someone uses the Research Portal, and stops up to 15 minutes after they finish. About the first 55 hours each month are free.
+Google charges about US$0.08 for each hour the backend runs. It runs while the Research Portal is in use, which means someone opens it or clicks something that loads or saves data, and stops up to 15 minutes later. A tab left open but untouched doesn't count. About the first 55 hours each month are free.
 
 | Research Portal in use | Cost per month |
 |---|---|
@@ -229,7 +229,7 @@ Google charges about US$0.08 for each hour the backend runs. It starts when some
 | 8 hours every weekday | About US$9 |
 | Day and night | About US$55 |
 
-These figures use Google's [prices for Sydney](https://cloud.google.com/run/pricing) in December 2026 and the script's default settings. More participants don't raise them, because phones send recordings straight to Firebase. Firebase charges for that storage separately.
+These figures use Google's [prices for Sydney](https://cloud.google.com/run/pricing) in December 2026 and the script's default settings. More participants don't raise them, because the phone and watch apps don't use the backend. Their recordings go straight to Firebase, which charges for storage separately.
 
 There are two ways to be billed:
 
