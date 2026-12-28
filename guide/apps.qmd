@@ -56,12 +56,14 @@ It explains the files and keys it asks for. For the other questions, choose:
 | Question | Choose |
 |---|---|
 | Which environment are you setting up? | **production** |
+| Region | Press **Enter** to keep `australia-southeast1` |
+| App ID | Press **Enter** to skip |
 | Do you want to build and distribute the Android app now? | **Yes** |
 | How do you want to distribute the release APK? | **Build only** |
 | Do you want to build and install the WearOS app on a paired watch? | **Yes** if your study uses the watch, then **Build only** |
 | Do you want to start the backend + frontend Docker stack now? | **No** |
 
-The first time, the installer makes your **signing key** and shows its two **fingerprints**, short codes that identify the key. It waits while you add them in Firebase and download `google-services.json` again. [Firebase Setup](firebase.qmd#fingerprints), Steps 19 and 20, shows where.
+After you say **Yes** to the Android app the first time, the installer makes your **signing key** and shows its two **fingerprints**, short codes that identify the key. It waits while you add them in Firebase and download `google-services.json` again. [Firebase Setup](firebase.qmd#fingerprints), Steps 19 and 20, shows where.
 
 The first build takes a while. The installer prints where it saved each file:
 
