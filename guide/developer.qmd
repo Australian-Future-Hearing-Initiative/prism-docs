@@ -49,7 +49,7 @@ flowchart TD
 
 These can lose study data:
 
-- If a file fails to upload from the phone, for example while the phone is offline, the app doesn't try again.
+- If a file fails to upload from the phone, for example while the phone is offline, the phone app doesn't try again.
 - While the phone is uploading a rating, a rating tapped on the watch gets no phone recording.
 - Some watch audio or sensor data can be lost on the way from the watch to the phone.
 - **Download all** in the Research Portal saves only the newest 200 files that match your filters, and stops with an error above 200 MB, which is about 50 phone clips. To download in parts, filter by label or type. The date filter doesn't work with **Download all** yet.
@@ -209,7 +209,7 @@ Then the script:
 3. Saves the five secrets in Secret Manager.
 4. Builds the backend from the release you cloned and deploys it to Cloud Run, with instance-based billing (see [Backend billing](#backend-billing)).
 5. Deploys PRISM's Firestore and Storage **security rules**, which decide what the phone app may read and write, and the Firestore indexes.
-6. Installs Flutter 3.44.9 in your Cloud Shell home folder, builds the Research Portal from the release you cloned so it talks to your Cloud Run backend, and deploys it to Firebase Hosting. If Flutter 3.44.9 is already there, it skips the install. If another Flutter version is there, for example from an earlier deploy, it replaces it, which takes a few more minutes.
+6. Installs Flutter in your Cloud Shell home folder if it isn't there yet, builds the Research Portal from the release you cloned so it talks to your Cloud Run backend, and deploys it to Firebase Hosting.
 7. Installs Python 3.12 if needed and deploys the Cloud Functions.
 8. Prints your backend address, its API docs address and your Research Portal address.
 
@@ -369,4 +369,4 @@ If you prefer to run and develop the services independently without Docker, foll
 
 ## Build the phone and watch apps
 
-You build the phone and watch apps on your own computer, not in Cloud Shell. The [Install the Apps](apps.qmd) page lists the tools you need and explains how to get the apps to participants.
+Each lab builds its own phone and watch apps, on its own computer. [Install the Apps](apps.qmd) has the steps, from the tools you need to getting the apps onto participants' phones and watches.
