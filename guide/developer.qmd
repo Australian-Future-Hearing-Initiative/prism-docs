@@ -166,7 +166,7 @@ git clone --branch RELEASE https://github.com/Australian-Future-Hearing-Initiati
 cd crema
 ```
 
-Replace `RELEASE` with the release you picked. Git then reports a "detached HEAD" state, which is expected.
+Replace `RELEASE` with the release you picked.
 
 To skip pasting the service account key later, upload it now. In Cloud Shell, click **More (⋮) → Upload** and choose your key file. It arrives in your home folder. Move it into `crema` with the name the script looks for:
 
@@ -256,6 +256,14 @@ To test the full study flow, you also need the phone app. See [Install the Apps]
 
 ### Update to a newer version
 
+**Back up your credentials first.** Keep a copy of these files outside the `crema` folder:
+
+- `.env`, `.env-config/`, `serviceAccountKey*.json` and `google-services*.json`
+- the Android signing keystores (`*.jks`) in `phone/android/app/` and `watch/app/`
+- the keystore passwords, `key*.properties` in `phone/android/`
+
+If you lose a keystore or its password, participants must uninstall and reinstall the apps to get an update.
+
 In Cloud Shell, sign in again (Step 2) if the session restarted, then run:
 
 ```bash
@@ -272,14 +280,6 @@ Replace `NEW_RELEASE` with a release from the [Releases page](https://github.com
 - To go back, check out the release you had before.
 
 Choose `2` (production) again. The script redeploys everything, including the security rules. Your secrets are kept. It also sets the backend back to instance-based billing, unless you start it with `BACKEND_BILLING=request` (see [Backend billing](#backend-billing)).
-
-**Back up your credentials first.** Keep a copy of these files outside the `crema` folder:
-
-- `.env`, `.env-config/`, `serviceAccountKey*.json` and `google-services*.json`
-- the Android signing keystores (`*.jks`) in `phone/android/app/` and `watch/app/`
-- the keystore passwords, `key*.properties` in `phone/android/`
-
-If you lose a keystore or its password, participants must uninstall and reinstall the apps to get an update.
 
 **Local changes.** `install.sh` edits `backend/Dockerfile`, `backend/.dockerignore`, `frontend/Dockerfile` and `watch/app/build.gradle.kts`. If `git checkout` stops because of these edits, run `git stash`, then check out the release again. The installer redoes its edits on its next run. If you also changed files yourself, `git stash pop` brings your changes back.
 
