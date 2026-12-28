@@ -45,14 +45,14 @@ flowchart TD
 ```
 
 ::: {.callout-warning}
-## This release is a beta
+## Known gaps in this release
 
-It has known gaps that can lose study data:
+These can lose study data:
 
 - If a file fails to upload from the phone, for example while the phone is offline, the app doesn't try again.
 - While the phone is uploading a rating, a rating tapped on the watch gets no phone recording.
 - Some watch audio or sensor data can be lost on the way from the watch to the phone.
-- **Download all** in the Research Portal saves at most the newest 200 files for a participant, and doesn't tell you if there were more. It also stops with an error above 200 MB, which is about 50 phone clips. Use the date filter to download in parts.
+- **Download all** in the Research Portal saves only the newest 200 files that match your filters, and stops with an error above 200 MB, which is about 50 phone clips. To download in parts, filter by label or type. The date filter doesn't work with **Download all** yet.
 
 Check the data in the Research Portal early in a study, so you find problems while you can still fix them.
 :::
