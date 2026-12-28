@@ -191,13 +191,12 @@ Answer the prompts:
 
 | Prompt | What to enter |
 |---|---|
-| Which environment | `2` (**production**). Both choices deploy the release you cloned. The choice only changes which key file the script looks for: `serviceAccountKey.prod.json` for production (see Step 3). |
 | GCP Project ID | Your Firebase project ID, for example `prism-mylab-1a2b3`. Find it in the Firebase Console under **Settings → General**. |
 | GCP Region | Press **Enter** to keep `australia-southeast1`. |
 | Firebase Project ID | The same project ID again. |
 | Cloud Run service name | Press **Enter** to keep `prism-backend`. |
-| Storage trigger region | Press **Enter** to keep `australia-southeast1`. |
-| Firestore trigger region | Press **Enter** to keep `australia-southeast1`. |
+| Region of your Storage bucket | Press **Enter** to keep `australia-southeast1`. |
+| Region of your Firestore database | Press **Enter** to keep `australia-southeast1`. |
 
 After it turns on the Google Cloud services, the script asks for any secrets it doesn't have yet. The one-line secrets are hidden as you type. If you didn't upload the service account key in Step 3, paste its JSON when asked, press **Enter**, then press **Ctrl+D**. The pasted key shows on screen, so clear the terminal afterwards with `clear`.
 
@@ -222,27 +221,28 @@ If any other step fails, the script stops and shows the error. Fix it and run th
 
 ### Backend billing
 
-Cloud Run can bill the backend in two ways. The script uses **instance-based billing**. It charges for the whole time the backend runs, including while it sits idle. After each burst of Research Portal use, the backend can stay idle for up to about 15 minutes before it shuts down, and that time is billed. AFHI estimated the extra cost at its own usage at under US$2 a month, from list prices. Your cost depends on how much you use the portal. See [Cloud Run pricing](https://cloud.google.com/run/pricing).
+Google charges about US$0.08 for each hour the backend runs. It starts when someone uses the Research Portal, and stops up to 15 minutes after they finish. About the first 55 hours each month are free.
 
-The script uses it because the backend sends invitation emails after it has answered the Research Portal. With the other mode, **request-based billing**, Cloud Run slows the backend down at that point, so invitations go out slowly.
+| Research Portal in use | Cost per month |
+|---|---|
+| 2 hours every weekday | Free |
+| 8 hours every weekday | About US$9 |
+| Day and night | About US$55 |
 
-The Research Portal says **Emails sent successfully** as soon as the emails are queued, before they go out. It says this even if Mailgun then refuses them, or Cloud Run stops the backend first, for example during a deploy. No one is told. Instance-based billing makes this less likely, but ask participants to tell you if their invitation doesn't arrive.
+These figures use Google's [prices for Sydney](https://cloud.google.com/run/pricing) in December 2026 and the script's default settings. More participants don't raise them, because phones send recordings straight to Firebase. Firebase charges for that storage separately.
 
-To use request-based billing instead, start the script like this:
+There are two ways to be billed:
+
+- **For the time the backend runs (recommended, and the default).** Google calls this **instance-based billing**. Invitations go out quickly, because the backend keeps running at full speed after you click send.
+- **Only while the backend answers the Research Portal.** Google calls this **request-based billing**. It costs less if the Research Portal is used for many hours. But Google slows the backend down as soon as it has answered, and the emails are sent after that. In a test, 4 invitations took about 14 seconds instead of 2 to 3.
+
+To choose the second way, use this command every time you deploy:
 
 ```bash
 BACKEND_BILLING=request bash deploy_stack.sh
 ```
 
-Do this on every run. A run without it switches the backend back to instance-based billing.
-
-The script doesn't set a minimum number of instances, so a new backend gets Cloud Run's default of 0. If your backend already existed with a minimum above 0, those instances are now billed at the full rate around the clock. To check, run this with your own service name and region:
-
-```bash
-gcloud run services describe prism-backend --region australia-southeast1 --format=yaml | grep -i minScale
-```
-
-No output means the minimum is 0.
+The Research Portal says **Emails sent successfully** before the emails go out. It says this even if Mailgun then refuses them, or the backend stops first, for example during a deploy. No one is told, so ask participants to tell you if their invitation doesn't arrive.
 
 ### Step 5: Check it works
 
@@ -279,7 +279,7 @@ Replace `NEW_RELEASE` with a release from the [Releases page](https://github.com
 - If `git status` lists changed files, read **Local changes** below first.
 - To go back, check out the release you had before.
 
-Choose `2` (production) again. The script redeploys everything, including the security rules. Your secrets are kept. It also sets the backend back to instance-based billing, unless you start it with `BACKEND_BILLING=request` (see [Backend billing](#backend-billing)).
+The script redeploys everything, including the security rules. Your secrets are kept. It also sets the backend back to instance-based billing, unless you start it with `BACKEND_BILLING=request` (see [Backend billing](#backend-billing)).
 
 **Local changes.** `install.sh` edits `backend/Dockerfile`, `backend/.dockerignore`, `frontend/Dockerfile` and `watch/app/build.gradle.kts`. If `git checkout` stops because of these edits, run `git stash`, then check out the release again. The installer redoes its edits on its next run. If you also changed files yourself, `git stash pop` brings your changes back.
 
