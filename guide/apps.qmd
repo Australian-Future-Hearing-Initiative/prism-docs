@@ -38,10 +38,24 @@ Set these up once, on the computer that builds the apps. You can't build them in
    export PATH="$HOME/flutter-3.35.4/bin:$PATH"
    ```
 
-   The `export` line only lasts for the current terminal window. Run it again in each new window before you build.
+   Then make Flutter use Java 17. Otherwise it uses the Java inside Android Studio, which can be too new for the phone app:
+
+   ```bash
+   flutter config --jdk-dir "$(/usr/libexec/java_home -v 17)"
+   ```
+
+   That command is for a Mac. On Linux, give the folder that Java 17 is in, for example `flutter config --jdk-dir /usr/lib/jvm/temurin-17-jdk-amd64`.
 4. **Android Studio**, which provides the Android SDK, the tools for building Android apps. Follow Flutter's [Set up Android development](https://docs.flutter.dev/platform-integration/android/setup) page as far as accepting the licences. The first build downloads any other SDK versions it needs.
 
-To check, run `flutter doctor`. **Android toolchain** should have a tick. If it doesn't, the message says what to fix.
+   Then tell the watch app's build where the SDK is. On Linux, the folder is usually `~/Android/Sdk`:
+
+   ```bash
+   export ANDROID_HOME="$HOME/Library/Android/sdk"
+   ```
+
+The two `export` lines only last for the current terminal window. Run them again in each new window before you build.
+
+To check, run `flutter doctor -v` and look at **Android toolchain** only. It should show Java version 17 and have a tick. If its only problem is "Android license status unknown", carry on: this version of Flutter can't read the licences from the newest Android tools, and the apps still build.
 
 ## Build the apps
 
