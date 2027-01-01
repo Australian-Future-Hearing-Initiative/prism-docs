@@ -191,12 +191,13 @@ Answer the prompts:
 
 | Prompt | What to enter |
 |---|---|
+| Which environment | `2` (**production**). Both choices deploy the release you cloned. With `2`, the script looks for the key file name used in Step 3. |
 | GCP Project ID | Your Firebase project ID, for example `prism-mylab-1a2b3`. Find it in the Firebase Console under **Settings → General**. |
 | GCP Region | Press **Enter** to keep `australia-southeast1`. |
 | Firebase Project ID | The same project ID again. |
 | Cloud Run service name | Press **Enter** to keep `prism-backend`. |
-| Region of your Storage bucket | Press **Enter** to keep `australia-southeast1`. |
-| Region of your Firestore database | Press **Enter** to keep `australia-southeast1`. |
+| Storage trigger region | Press **Enter** to keep `australia-southeast1`. |
+| Firestore trigger region | Press **Enter** to keep `australia-southeast1`. |
 
 After it turns on the Google Cloud services, the script asks for any secrets it doesn't have yet. The one-line secrets are hidden as you type. If you didn't upload the service account key in Step 3, paste its JSON when asked, press **Enter**, then press **Ctrl+D**. The pasted key shows on screen, so clear the terminal afterwards with `clear`.
 
