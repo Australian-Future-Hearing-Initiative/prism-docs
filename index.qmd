@@ -47,7 +47,7 @@ PRISM is built around the methodology of **Ecological Momentary Assessment (EMA)
 In a PRISM experiment, participants carry a smartphone (and optionally a smartwatch) that:
 
 1. **Captures a brief audio snapshot**, a short recording of the acoustic environment.
-2. **Prompts a self-report**, the participant rates their current listening experience via simple feedback buttons (e.g., *Good*, *Okay*, *Bad*).
+2. **Prompts a self-report**, the participant rates their current listening experience via simple feedback buttons (by default *Good*, *Okay* and *Poor*).
 3. **Collects wearable sensor data**, physiological and inertial signals that provide additional context about the listener's state and activity.
 
 This approach provides ecologically valid, time-stamped, multi-modal data that links *subjective* hearing difficulty to *objective* environmental and physiological measurements.
@@ -73,19 +73,18 @@ A key design principle of PRISM is that hearing difficulty cannot be understood 
 |---|---|---|
 | **Microphone** | Phone, Watch | Captures environmental audio for acoustic scene classification |
 | **Heart Rate** | Watch | Physiological indicator of stress or cognitive effort |
-| **Body Temperature** | Watch | Additional physiological context |
-| **Accelerometer** | Phone, Watch | Activity recognition (walking, sitting, commuting) |
-| **Gyroscope** | Phone, Watch | Complements accelerometer for motion and posture estimation |
+| **Accelerometer** | Watch | Movement context, such as walking or sitting still |
+| **Gyroscope** | Watch | Complements the accelerometer for motion and posture |
 
-Each sensor is independently configurable per experiment where researchers can set sampling rates, enable or disable raw data upload, and define thresholds that control when data collection or model inference is triggered.
+Researchers choose the devices and sensors for each experiment in the Research Portal. The [Researcher Guide](guide/user.qmd) explains each setting.
 
 ### On-Device Machine Learning
 
-PRISM integrates machine learning models that run alongside the data collection pipeline. These models serve two primary roles defined in the platform:
+PRISM runs machine learning models on the participant's phone, alongside data collection. One is available now and one is in development.
 
 #### YAMNet+ - Acoustic Scene Classification
 
-*YAMNet+* is an environment analysis model that classifies the acoustic scene surrounding the participant (e.g., *open space*, *restaurant*, *traffic*, *quiet room*). It takes normalised float32 audio as input and produces scene labels, enriching each data sample with an automatic environmental context tag.
+*YAMNet+* classifies the sound scene around the participant into one of 14 classes, such as *Quiet indoors*, *Speech in traffic* or *Cocktail party*. It runs on the phone, takes normalised float32 audio as input, and adds a scene label to each rating from the phone's recording.
 
 This builds on the YAMNet architecture and is described in:
 
@@ -93,7 +92,7 @@ This builds on the YAMNet architecture and is described in:
 
 #### WONU - Communication Breakdown Detection
 
-The **Words of Not Understanding (WONU)** model detects linguistic cues in speech that indicate a communication breakdown. Phrases such as *"pardon?"*, *"sorry, what?"*, or *"can you repeat that?"* are examples of such cues. These cues are a direct, in-the-moment signal that a hearing-aid user is struggling to follow conversation, making *WONU* a complementary signal to the participant's self-report.
+The **Words of Not Understanding (WONU)** model is in development. The Research Portal lists it as *Coming Soon*. It will detect linguistic cues in speech that indicate a communication breakdown. Phrases such as *"pardon?"*, *"sorry, what?"*, or *"can you repeat that?"* are examples of such cues. These cues are a direct, in-the-moment signal that a hearing-aid user is struggling to follow conversation, making *WONU* a complementary signal to the participant's self-report.
 
 #### ML Models List
 
@@ -107,16 +106,16 @@ The **Words of Not Understanding (WONU)** model detects linguistic cues in speec
 
 ### Rule-Based Triggers
 
-Researchers can configure **sensor-threshold triggers** that automate data collection and model activation. A trigger is defined by:
+Researchers can set **recording-level triggers** that prompt the participant at the right moment. A trigger is defined by:
 
-- A **sensor source** (e.g., phone microphone, heart rate monitor).
-- A **metric and threshold** (e.g., sound level \> 70 dB, heart rate \> 100 BPM, temperature \> 37 °C).
-- An **action** - what happens when the threshold is crossed:
-    - **Activate an ML model** - wake *YAMNet+* or *WONU* to classify the current moment.
-    - **Send a notification** - prompt the participant to provide a self-report.
-    - **Launch a form** - open an in-app or Google Form survey for richer contextual data.
+- A **sensor source**: the phone microphone.
+- A **threshold** on the level of the phone's recording, in dBFS (decibels relative to full scale), for example above -20 dBFS. 0 dBFS is the strongest signal the phone can record, so every reading is 0 or below. dBFS is not a calibrated sound pressure level (dB SPL): the same sound reads differently on different phones, and with the phone in a pocket or a bag. Enter thresholds as dBFS numbers: a rule such as "greater than 70" never fires.
+- An **action**: send the participant a notification. Triggers run only between sessions, while the PRISM app is running and the experiment uses the phone microphone.
+- A **cooldown** in seconds before the trigger can fire again. With a cooldown of 0, the notification repeats about once a second while the recording level stays past the threshold.
 
-This trigger system allows PRISM experiments to be event-driven rather than purely scheduled, capturing data precisely when listening conditions are most challenging or interesting.
+The Research Portal also lists heart-rate, temperature and watch-microphone sources, and the *Wake ML Model* and *Launch Form* actions. The apps don't act on these yet.
+
+Triggers let an experiment prompt participants when the phone's recording level rises above or falls below a threshold, rather than only on a schedule or when they choose to rate.
 
 ## PRISM Study/Experiment Workflow Overview
 
