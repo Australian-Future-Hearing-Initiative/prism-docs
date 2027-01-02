@@ -45,14 +45,14 @@ flowchart TD
 ```
 
 ::: {.callout-warning}
-## This release is a beta
+## Known gaps in this release
 
-It has known gaps that can lose study data:
+These can lose study data:
 
-- If a file fails to upload from the phone, for example while the phone is offline, the app doesn't try again.
+- If a file fails to upload from the phone, for example while the phone is offline, the phone app doesn't try again.
 - While the phone is uploading a rating, a rating tapped on the watch gets no phone recording.
 - Some watch audio or sensor data can be lost on the way from the watch to the phone.
-- **Download all** in the Research Portal saves at most the newest 200 files for a participant, and doesn't tell you if there were more. It also stops with an error above 200 MB, which is about 50 phone clips. Use the date filter to download in parts.
+- **Download all** in the Research Portal saves only the newest 200 files that match your filters, and stops with an error above 200 MB, which is about 50 phone clips. To download in parts, filter by label or type. The date filter doesn't work with **Download all** yet.
 
 Check the data in the Research Portal early in a study, so you find problems while you can still fix them.
 :::
@@ -143,7 +143,7 @@ Cloud Shell closes after an hour without activity. Your home folder is kept, but
 
 ### Step 2: Sign in to Google Cloud and Firebase
 
-Run these two commands. You need to do this once per Cloud Shell session.
+Run these two commands.
 
 ```bash
 gcloud auth login
@@ -159,16 +159,12 @@ Open the link it prints, sign in, and paste the code back into Cloud Shell.
 
 ### Step 3: Download PRISM
 
-Pick a release on the [Releases page](https://github.com/Australian-Future-Hearing-Initiative/crema/releases), for example `v1.5.0`, and download it:
+Pick a release on the [Releases page](https://github.com/Australian-Future-Hearing-Initiative/crema/releases) and download it. `v1.0.0` is an example:
 
 ```bash
-git clone --branch RELEASE https://github.com/Australian-Future-Hearing-Initiative/crema.git
+git clone --branch v1.0.0 https://github.com/Australian-Future-Hearing-Initiative/crema.git &&
 cd crema
 ```
-
-Replace `RELEASE` with the release you picked. Always install a release: the `main` branch is where development happens, so it can hold unfinished changes.
-
-Git then says the folder is in a "detached HEAD" state. That is expected: a release is a fixed snapshot, not a branch that moves. `git describe --tags` shows which release the folder holds.
 
 To skip pasting the service account key later, upload it now. In Cloud Shell, click **More (⋮) → Upload** and choose your key file. It arrives in your home folder. Move it into `crema` with the name the script looks for:
 
@@ -193,7 +189,7 @@ Answer the prompts:
 
 | Prompt | What to enter |
 |---|---|
-| Which environment | `2` (**production**). Both choices deploy the release you cloned. The choice only changes which key file the script looks for: `serviceAccountKey.prod.json` for production (see Step 3). |
+| Which environment | `2` (**production**). Both choices deploy the release you cloned. With `2`, the script looks for the key file name used in Step 3. |
 | GCP Project ID | Your Firebase project ID, for example `prism-mylab-1a2b3`. Find it in the Firebase Console under **Settings → General**. |
 | GCP Region | Press **Enter** to keep `australia-southeast1`. |
 | Firebase Project ID | The same project ID again. |
@@ -212,7 +208,7 @@ Then the script:
 3. Saves the five secrets in Secret Manager.
 4. Builds the backend from the release you cloned and deploys it to Cloud Run, with instance-based billing (see [Backend billing](#backend-billing)).
 5. Deploys PRISM's Firestore and Storage **security rules**, which decide what the phone app may read and write, and the Firestore indexes.
-6. Installs Flutter 3.44.9 in your Cloud Shell home folder, builds the Research Portal from the release you cloned so it talks to your Cloud Run backend, and deploys it to Firebase Hosting. If Flutter 3.44.9 is already there, it skips the install. If another Flutter version is there, for example from an earlier deploy, it replaces it, which takes a few more minutes.
+6. Installs Flutter in your Cloud Shell home folder if it isn't there yet, builds the Research Portal from the release you cloned so it talks to your Cloud Run backend, and deploys it to Firebase Hosting.
 7. Installs Python 3.12 if needed and deploys the Cloud Functions.
 8. Prints your backend address, its API docs address and your Research Portal address.
 
@@ -224,27 +220,28 @@ If any other step fails, the script stops and shows the error. Fix it and run th
 
 ### Backend billing
 
-Cloud Run can bill the backend in two ways. The script uses **instance-based billing**. It charges for the whole time the backend runs, including while it sits idle. After each burst of Research Portal use, the backend can stay idle for up to about 15 minutes before it shuts down, and that time is billed. AFHI estimated the extra cost at its own usage at under US$2 a month, from list prices. Your cost depends on how much you use the portal. See [Cloud Run pricing](https://cloud.google.com/run/pricing).
+Google charges about US$0.08 for each hour the backend runs. It runs while the Research Portal is in use, which means someone opens it or clicks something that loads or saves data, and stops up to 15 minutes later. A tab left open but untouched doesn't count. About the first 55 hours each month are free if your billing account has no other Cloud Run usage.
 
-The script uses it because the backend sends invitation emails after it has answered the Research Portal. With the other mode, **request-based billing**, Cloud Run slows the backend down at that point, so invitations go out slowly.
+| Research Portal in use | Cost per month |
+|---|---|
+| 2 hours every weekday | Free |
+| 8 hours every weekday | About US$9 |
+| Day and night | About US$55 |
 
-The Research Portal says **Emails sent successfully** as soon as the emails are queued, before they go out. It says this even if Mailgun then refuses them, or Cloud Run stops the backend first, for example during a deploy. No one is told. Instance-based billing makes this less likely, but ask participants to tell you if their invitation doesn't arrive.
+These figures include the free hours and use Google's [prices for Sydney](https://cloud.google.com/run/pricing) in December 2026 and the script's default settings. More participants don't raise them, because the phone and watch apps don't use the backend. Their recordings go straight to Firebase, which charges for storage separately.
 
-To use request-based billing instead, start the script like this:
+There are two ways to be billed:
+
+- **For the time the backend runs (recommended, and the default).** Google calls this **instance-based billing**. Invitations go out quickly, because the backend keeps running at full speed after you click send.
+- **Only while the backend answers the Research Portal.** Google calls this **request-based billing**. It costs less if the Research Portal is used for many hours. But Google slows the backend down as soon as it has answered, and the emails are sent after that. In a test, 4 invitations took about 14 seconds instead of 2 to 3.
+
+To choose the second way, use this command every time you deploy:
 
 ```bash
 BACKEND_BILLING=request bash deploy_stack.sh
 ```
 
-Do this on every run. A run without it switches the backend back to instance-based billing.
-
-The script doesn't set a minimum number of instances, so a new backend gets Cloud Run's default of 0. If your backend already existed with a minimum above 0, those instances are now billed at the full rate around the clock. To check, run this with your own service name and region:
-
-```bash
-gcloud run services describe prism-backend --region australia-southeast1 --format=yaml | grep -i minScale
-```
-
-No output means the minimum is 0.
+The Research Portal says **Emails sent successfully** before the emails go out. It says this even if Mailgun then refuses them, or the backend stops first, for example during a deploy. No one is told, so ask participants to tell you if their invitation doesn't arrive.
 
 ### Step 5: Add your researchers
 
@@ -279,23 +276,28 @@ To test the full study flow, you also need the phone app. See [Install the Apps]
 
 Before you update, check that all your researchers are on the [allow-list](#step-5-add-your-researchers). Anyone who isn't loses access to the Research Portal.
 
-In Cloud Shell, sign in again (Step 2) if the session restarted, then run:
+**Back up your credentials first.** Keep a copy of these files outside the `crema` folder:
+
+- `.env`, `.env-config/`, `serviceAccountKey*.json` and `google-services*.json`
+- the Android signing keystores (`*.jks`) in `phone/android/app/` and `watch/app/`
+- the keystore passwords, `key*.properties` in `phone/android/`
+
+If you lose a keystore or its password, participants must uninstall and reinstall the apps to get an update.
+
+In Cloud Shell, sign in again (Step 2) if the session restarted, then run these commands. `v1.1.0` is an example of a release from the [Releases page](https://github.com/Australian-Future-Hearing-Initiative/crema/releases):
 
 ```bash
-cd crema
-git status
-git fetch --tags
-git checkout NEW_RELEASE
+cd ~/crema &&
+git fetch --tags &&
+git checkout v1.1.0 &&
 bash deploy_stack.sh
 ```
 
-Replace `NEW_RELEASE` with the release to move to; the [Releases page](https://github.com/Australian-Future-Hearing-Initiative/crema/releases) says what changed in each one. `git status` should report nothing to commit; if it lists changed files, see **Local changes** below. `git fetch --tags` downloads the list of releases, and `git checkout` switches the folder to the one you name. To go back, check out the release you had before. `git pull` does not update: the folder is on a release, not a branch, so there is nothing for it to pull.
+To go back, run the same commands with the release you had before.
 
-Choose `2` (production) again. The script redeploys everything, including the security rules. Your secrets are kept. It also sets the backend back to instance-based billing, unless you start it with `BACKEND_BILLING=request` (see [Backend billing](#backend-billing)).
+The script redeploys everything, including the security rules. Your secrets are kept. It also sets the backend back to instance-based billing, unless you start it with `BACKEND_BILLING=request` (see [Backend billing](#backend-billing)).
 
-**Back up your credentials.** The files the scripts create in the `crema` folder are ignored by git, so changing releases leaves them alone: `.env`, `serviceAccountKey*.json`, `google-services*.json`, the generated config in `.env-config/`, the Android signing keystores (`*.jks`) in `phone/android/app/` and `watch/app/`, and their `key*.properties` password files in `phone/android/`. Keep a copy of them outside the folder anyway. Android installs an app update only if it is signed with the same key as the installed app, so a lost keystore or password means participants must uninstall and reinstall the apps.
-
-**Local changes.** The local installer (`install.sh`) edits a few tracked files each time it runs: `backend/Dockerfile`, `backend/.dockerignore`, `frontend/Dockerfile` and `watch/app/build.gradle.kts`. `git checkout` keeps an edited file when the new release leaves that file unchanged, and stops without changing anything when the new release changes it too. In that case run `git stash` to set the edits aside, then run `git checkout` again. The installer makes its edits again on its next run. If you also changed files yourself, `git stash pop` brings your changes back.
+**Local changes.** `install.sh` edits `backend/Dockerfile`, `backend/.dockerignore`, `frontend/Dockerfile` and `watch/app/build.gradle.kts`. If `git checkout` stops because of these edits, run `git stash`, then the same commands again. The installer redoes its edits on its next run. If you also changed files yourself, `git stash pop` brings your changes back.
 
 To change a secret, for example a mistyped Mailgun key: in the Google Cloud Console, open **Security → Secret Manager**, select the secret and add a **New version**. Then run `deploy_stack.sh` again so the backend uses it.
 
@@ -319,11 +321,11 @@ Ensure the following are installed and running:
 Download a release (see [Step 3: Download PRISM](#step-3-download-prism) for choosing one) and move into the folder:
 
 ```bash
-git clone --branch RELEASE https://github.com/Australian-Future-Hearing-Initiative/crema.git
+git clone --branch v1.0.0 https://github.com/Australian-Future-Hearing-Initiative/crema.git &&
 cd crema
 ```
 
-To work on PRISM's code instead, leave out `--branch RELEASE`. You then get `main`, where development happens.
+To work on PRISM's code instead, leave out `--branch v1.0.0` to get the `main` branch.
 
 ### 3. Gather your credentials
 
@@ -383,4 +385,4 @@ If you prefer to run and develop the services independently without Docker, foll
 
 ## Build the phone and watch apps
 
-You build the phone and watch apps on your own computer, not in Cloud Shell. The [Install the Apps](apps.qmd) page lists the tools you need and explains how to get the apps to participants.
+Each lab builds its own phone and watch apps, on its own computer. [Install the Apps](apps.qmd) has the steps, from the tools you need to getting the apps onto participants' phones and watches.
