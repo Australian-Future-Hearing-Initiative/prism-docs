@@ -172,11 +172,7 @@ To skip pasting the service account key later, upload it now. In Cloud Shell, cl
 mv ~/YOUR_KEY_FILE.json ~/crema/serviceAccountKey.prod.json
 ```
 
-The script checks that the key belongs to your project before it uses it. Once the deploy has finished, delete the file from Cloud Shell, since the key is then stored in Secret Manager:
-
-```bash
-rm ~/crema/serviceAccountKey.prod.json
-```
+The script checks that the key belongs to your project before it uses it.
 
 ### Step 4: Run the deploy script
 
@@ -202,6 +198,12 @@ After it turns on the Google Cloud services, the script asks for any secrets it 
 When it finishes, the script shows **Deployment complete**, with the addresses of your Research Portal and backend.
 
 If it stops with an error or shows **Deployment finished with errors**, fix the error and run the script again. It keeps the secrets you've already entered.
+
+If you uploaded the service account key in Step 3, delete it from Cloud Shell once the deploy has finished. The key is now stored in Secret Manager:
+
+```bash
+rm ~/crema/serviceAccountKey.prod.json
+```
 
 ### Backend billing
 
@@ -282,6 +284,8 @@ git checkout v1.1.0 &&
 bash deploy_cloud.sh
 ```
 
+To upgrade [the apps](apps.qmd#update-the-phone-app), do the same in the `crema` folder on your own computer, with `bash install.sh` instead of `bash deploy_cloud.sh`. If your study uses the watch, update both apps at the same time. A phone app and a watch app from different releases may not work together.
+
 To go back, run the same commands with the release you had before.
 
 The script redeploys everything, including the security rules. Your secrets are kept. It also sets the backend back to instance-based billing, unless you start it with `BACKEND_BILLING=request` (see [Backend billing](#backend-billing)).
@@ -352,17 +356,15 @@ The installer builds the Docker containers, starts them, and opens the Research 
 
 ### 5. Stop and start
 
-To stop the services:
+To stop the services, run this from the `crema` folder:
 
 ```bash
-cd crema
 docker compose down
 ```
 
 To start them again (without rebuilding):
 
 ```bash
-cd crema
 docker compose up -d
 ```
 
