@@ -23,7 +23,6 @@ From start to finish:
 - [Deploy to Google Cloud](developer.qmd#deploy-to-google-cloud) first. The apps need its Cloud Functions to join a study, and its website for invitation links.
 - In your Firebase project, register the Android app and turn on Google sign-in ([Firebase Setup](firebase.qmd), Steps 9 and 13).
 - Have the files and keys the installer asks for ready, even if you only build the apps: the service account key, `google-services.json`, the Web API Key and your email settings ([Gather your credentials](developer.qmd#gather-your-credentials)).
-- Download PRISM's code to your computer, as in [Clone the repository](developer.qmd#clone-the-repository).
 
 ## Tools you need
 
@@ -38,28 +37,48 @@ Set these up once, on the computer that builds the apps. You can't build them in
    export PATH="$HOME/flutter-3.35.4/bin:$PATH"
    ```
 
-   Then make Flutter use Java 17. Otherwise it uses the Java inside Android Studio, which can be too new for the phone app:
+   Then make Flutter use Java 17. Otherwise it uses the Java inside Android Studio, which can be too new for the phone app.
+
+   **Mac**
 
    ```bash
    flutter config --jdk-dir "$(/usr/libexec/java_home -v 17)"
    ```
 
-   That command is for a Mac. On Linux, give the folder that Java 17 is in, for example `flutter config --jdk-dir /usr/lib/jvm/temurin-17-jdk-amd64`.
+   **Linux**, with the folder that Java 17 is in, for example:
+
+   ```bash
+   flutter config --jdk-dir /usr/lib/jvm/temurin-17-jdk-amd64
+   ```
 4. **Android Studio**, which provides the Android SDK, the tools for building Android apps. Follow Flutter's [Set up Android development](https://docs.flutter.dev/platform-integration/android/setup) page as far as accepting the licences. The first build downloads any other SDK versions it needs.
 
-   Then tell the watch app's build where the SDK is. On Linux, the folder is usually `~/Android/Sdk`:
+   Then tell the watch app's build where the SDK is.
+
+   **Mac**
 
    ```bash
    export ANDROID_HOME="$HOME/Library/Android/sdk"
    ```
 
-The two `export` lines only last for the current terminal window. Run them again in each new window before you build.
+   **Linux**
+
+   ```bash
+   export ANDROID_HOME="$HOME/Android/Sdk"
+   ```
+
+   Last, make `adb` available. This tool comes with the SDK and installs apps from your computer:
+
+   ```bash
+   export PATH="$ANDROID_HOME/platform-tools:$PATH"
+   ```
+
+The `export` lines only last for the current terminal window. Run them again in each new window before you build or use `adb`.
 
 To check, run `flutter doctor -v` and look at **Android toolchain** only. It should show Java version 17 and have a tick. If its only problem is "Android license status unknown", carry on: this version of Flutter can't read the licences from the newest Android tools, and the apps still build.
 
 ## Build the apps
 
-In a terminal, go to the `crema` folder and run the installer:
+Download PRISM's code to your computer, as in [Clone the repository](developer.qmd#clone-the-repository). Then run the installer from the `crema` folder:
 
 ```bash
 bash install.sh
@@ -86,7 +105,7 @@ The first build takes a while. The installer prints where it saved each file:
 | Phone | `crema/phone/build/app/outputs/flutter-apk/app-release.apk` |
 | Watch | `crema/watch/app/build/outputs/apk/release/app-release.apk` |
 
-Both files have the same name, so rename them before you share them, for example to `prism-phone.apk` and `prism-watch.apk`.
+Copy both APKs into the `crema` folder and rename them `prism-phone.apk` and `prism-watch.apk`. Run the installation commands on this page from that folder.
 
 ## Back up your signing key {#signing-key}
 
@@ -118,7 +137,7 @@ You only need to repeat this if you build with a new key.
 
 ## If you change Firebase settings later
 
-The installer keeps your `google-services.json` as `google-services.prod.json` in the `crema` folder. It only asks for the file when that copy is missing. So if you later add fingerprints or change sign-in settings in Firebase:
+The installer keeps your `google-services.json` as `google-services.prod.json` in the `crema` folder. If you later add fingerprints or change sign-in settings in Firebase:
 
 1. Download `google-services.json` again from your Android app's settings in Firebase.
 2. Save it over `crema/google-services.prod.json`, using that exact name.
@@ -138,7 +157,7 @@ On the participant's phone:
 
 1. Open the link and download the APK.
 2. Tap the downloaded file. Android asks whether to allow installs from that app (for example Chrome or Drive). Tap **Settings**, turn on **Allow from this source**, and go back.
-3. Tap **Install**. If Google Play Protect warns that the app is from an unknown developer, tap **More details**, then **Install anyway**.
+3. Tap **Install**.
 4. Open the invitation email on the same phone and tap its link. It should open PRISM, not a web page. If it opens a web page, see [Check that invitation links open the phone app](#check-that-invitation-links-open-the-phone-app).
 5. Sign in with Google, using the email address the invitation was sent to. Any other account can't join the study. Then allow the permissions PRISM asks for: microphone, notifications, display over other apps, and Health Connect if the study collects health data.
 
@@ -153,7 +172,7 @@ If your study uses the watch, update the watch app at the same time. A phone app
 To install the phone app's update:
 
 - **Sideloaded:** the participant downloads the new APK, taps it and chooses **Update**.
-- **With adb:** connect the phone by USB, with **USB debugging** turned on in **Developer options**, and run:
+- **With adb:** connect the phone by USB, with **USB debugging** turned on in **Developer options**, and run this from the `crema` folder:
 
   ```bash
   adb install -r prism-phone.apk
@@ -165,14 +184,14 @@ Don't use the installer's **Install on connected device** option on a phone that
 
 ## Install the watch app
 
-The watch app runs on Wear OS 4 or newer, for example on a Pixel Watch 2. You install the app from your computer with `adb`, a command-line tool that comes with the Android SDK.
+The watch app runs on Wear OS 4 or newer, for example on a Pixel Watch 2. You install the app from your computer with `adb`.
 
 Most watches have no USB data connection, so these steps use Wi-Fi. A Pixel Watch 2 also works over USB on its charger. If yours does, turn on **ADB debugging** as below and skip the pairing.
 
 Before you start:
 
 - Pair the watch with the participant's phone in the phone's watch app (for example the Pixel Watch app). PRISM's phone app must be installed on that phone.
-- Check that `adb version` works in your terminal. If it doesn't, add the SDK's `platform-tools` folder to your `PATH`. On a Mac, run `export PATH="$HOME/Library/Android/sdk/platform-tools:$PATH"`. On Linux the folder is usually `~/Android/Sdk/platform-tools`.
+- Check that `adb version` works in your terminal. If it doesn't, run the `export` lines in [Tools you need](#tools-you-need) again.
 - Put your computer and the watch on the same Wi-Fi network. Some institutional networks block traffic between devices. If pairing fails, try a phone hotspot or a home network.
 
 ### Turn on wireless debugging
@@ -195,7 +214,7 @@ Then connect, using the address and port shown on the main **Wireless debugging*
 adb connect 192.168.1.23:41235
 ```
 
-Check the watch is listed, then install:
+Check the watch is listed, then install from the `crema` folder:
 
 ```bash
 adb devices
@@ -214,12 +233,14 @@ A session started on the phone doesn't start the watch. To record with the watch
 
 ## Health Connect
 
-When a study has the watch's **Heart Rate** or **Temperature** setting turned on, the phone app also reads heart-rate variability and skin temperature from [Health Connect](https://support.google.com/android/answer/12201227), Android's store for health data. PRISM doesn't measure these itself. They're there only if another app, such as the watch's own companion app, saves them to Health Connect.
+If **Heart Rate** is enabled for the watch, the phone reads heart-rate variability from [Health Connect](https://support.google.com/android/answer/12201227), Android's store for health data. If **Temperature** is enabled, it reads skin temperature. PRISM doesn't measure these itself. They're there only if another app, such as the watch's own companion app, saves them to Health Connect.
 
 These Health Connect readings are separate from what the watch app records with its own sensors. The watch app records temperature only on a watch with an air-temperature sensor, which the Pixel Watch 2 doesn't have.
 
-- Health Connect is built into Android 14 and newer. On older phones the phone app shows **Please use Android 14+ for Health Data**, so give participants in these studies a phone with Android 14 or newer.
-- When the participant opens the recording screen of such a study, PRISM asks for access to the health readings. The participant should allow all of them.
+For a study with either setting enabled:
+
+- Health Connect is built into Android 14 and newer. On older phones the phone app shows **Please use Android 14+ for Health Data**, so give participants a phone with Android 14 or newer.
+- When the participant opens the recording screen, PRISM asks for access to the health readings. The participant should allow all of them.
 - The participant can check or change this later in the phone's settings, under **Health Connect → App permissions → PRISM**. The exact path differs between phones.
 
 If the participant doesn't allow access, PRISM still records audio and ratings, but the health readings are missing.
