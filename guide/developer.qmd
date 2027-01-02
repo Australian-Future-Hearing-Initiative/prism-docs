@@ -199,24 +199,9 @@ Answer the prompts:
 
 After it turns on the Google Cloud services, the script asks for any secrets it doesn't have yet. The one-line secrets are hidden as you type. If you didn't upload the service account key in Step 3, paste its JSON when asked, press **Enter**, then press **Ctrl+D**. The pasted key shows on screen, so clear the terminal afterwards with `clear`.
 
-If you run the script again later, it skips any secret that already exists.
+When it finishes, the script shows **Deployment complete**, with the addresses of your Research Portal and backend.
 
-Then the script:
-
-1. Turns on the Google Cloud services it needs: Cloud Run, Artifact Registry, Secret Manager and Cloud Build.
-2. Lets Cloud Run read the secrets, and lets Cloud Build deploy to Cloud Run.
-3. Saves the five secrets in Secret Manager.
-4. Builds the backend from the release you cloned and deploys it to Cloud Run, with instance-based billing (see [Backend billing](#backend-billing)).
-5. Deploys PRISM's Firestore and Storage **security rules**, which decide what the phone app may read and write, and the Firestore indexes.
-6. Installs Flutter in your Cloud Shell home folder if it isn't there yet, builds the Research Portal from the release you cloned so it talks to your Cloud Run backend, and deploys it to Firebase Hosting.
-7. Installs Python 3.12 if needed and deploys the Cloud Functions.
-8. Prints your backend address, its API docs address and your Research Portal address.
-
-The last heading says **Deployment complete**.
-
-If the Cloud Functions step fails, the heading says **Deployment finished with errors** instead, and the last line starts with `[ERROR] Cloud Functions were not deployed`. On a first deploy, participants can't join a study until the functions are deployed. Fix the error shown above that line and run the script again. On a brand-new project the first functions deploy can fail while Google finishes setting up permissions. If so, wait a few minutes and run the script again.
-
-If any other step fails, the script stops and shows the error. Fix it and run the script again. Secrets you've already entered are kept.
+If it stops with an error or shows **Deployment finished with errors**, fix the error and run the script again. It keeps the secrets you've already entered. On a brand-new project, deploying the Cloud Functions can fail while Google finishes setting up permissions. If so, wait a few minutes and run the script again.
 
 ### Backend billing
 
