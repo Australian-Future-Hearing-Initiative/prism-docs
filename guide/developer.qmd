@@ -247,18 +247,22 @@ The Research Portal says **Emails sent successfully** before the emails go out. 
 
 Only researchers on the allow-list can use the Research Portal. The list starts empty, so add yourself first.
 
-1. In the Firebase Console, open **Databases & Storage → Firestore** and click **Start collection**. Name the collection `allowedResearchers`.
-2. Add one document per researcher, with their email address in lower case as the **Document ID**. The fields inside don't matter.
-
-For example, a list with two researchers looks like this:
+In the [Firebase Console](https://console.firebase.google.com/), open your project, then **Databases & Storage → Firestore**. Click **Start collection** and fill in the form. Type the email address in lower case:
 
 ```text
-allowedResearchers              (collection)
-├── jane.smith@example.edu      (document)
-└── sam.lee@example.edu         (document)
+Start a collection
+
+1  Give the collection an ID
+   Collection ID:  allowedResearchers
+   Click Next
+
+2  Add its first document
+   Document ID:    jane.smith@example.edu
+   Field:          not needed, click ⊖ to remove this row
+   Click Save
 ```
 
-An address with capital letters, such as `Jane.Smith@example.edu`, won't work.
+For each other researcher, open the collection, click **Add document** and repeat step 2.
 
 Changes apply straight away. To remove someone, delete their document.
 
@@ -274,8 +278,6 @@ To test the full study flow, you also need the phone app. See [Install the Apps]
 
 ### Update to a newer version
 
-Before you update, check that all your researchers are on the [allow-list](#step-5-add-your-researchers). Anyone who isn't loses access to the Research Portal.
-
 **Back up your credentials first.** Keep a copy of these files outside the `crema` folder:
 
 - `.env`, `.env-config/`, `serviceAccountKey*.json` and `google-services*.json`
@@ -283,6 +285,8 @@ Before you update, check that all your researchers are on the [allow-list](#step
 - the keystore passwords, `key*.properties` in `phone/android/`
 
 If you lose a keystore or its password, participants must uninstall and reinstall the apps to get an update.
+
+Before you update, check that all your researchers are on the [allow-list](#step-5-add-your-researchers). Anyone who isn't loses access to the Research Portal.
 
 In Cloud Shell, sign in again (Step 2) if the session restarted, then run these commands. `v1.1.0` is an example of a release from the [Releases page](https://github.com/Australian-Future-Hearing-Initiative/crema/releases):
 
