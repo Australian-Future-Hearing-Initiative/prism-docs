@@ -159,14 +159,12 @@ Open the link it prints, sign in, and paste the code back into Cloud Shell.
 
 ### Step 3: Download PRISM
 
-Pick a release on the [Releases page](https://github.com/Australian-Future-Hearing-Initiative/crema/releases), for example `v1.0.0`, and download it:
+Pick a release on the [Releases page](https://github.com/Australian-Future-Hearing-Initiative/crema/releases) and download it. `v1.0.0` is an example:
 
 ```bash
-git clone --branch RELEASE https://github.com/Australian-Future-Hearing-Initiative/crema.git
+git clone --branch v1.0.0 https://github.com/Australian-Future-Hearing-Initiative/crema.git &&
 cd crema
 ```
-
-Replace `RELEASE` with the release you picked.
 
 To skip pasting the service account key later, upload it now. In Cloud Shell, click **More (⋮) → Upload** and choose your key file. It arrives in your home folder. Move it into `crema` with the name the script looks for:
 
@@ -222,7 +220,7 @@ If any other step fails, the script stops and shows the error. Fix it and run th
 
 ### Backend billing
 
-Google charges about US$0.08 for each hour the backend runs. It runs while the Research Portal is in use, which means someone opens it or clicks something that loads or saves data, and stops up to 15 minutes later. A tab left open but untouched doesn't count. About the first 55 hours each month are free.
+Google charges about US$0.08 for each hour the backend runs. It runs while the Research Portal is in use, which means someone opens it or clicks something that loads or saves data, and stops up to 15 minutes later. A tab left open but untouched doesn't count. About the first 55 hours each month are free if your billing account has no other Cloud Run usage.
 
 | Research Portal in use | Cost per month |
 |---|---|
@@ -230,7 +228,7 @@ Google charges about US$0.08 for each hour the backend runs. It runs while the R
 | 8 hours every weekday | About US$9 |
 | Day and night | About US$55 |
 
-These figures use Google's [prices for Sydney](https://cloud.google.com/run/pricing) in December 2026 and the script's default settings. More participants don't raise them, because the phone and watch apps don't use the backend. Their recordings go straight to Firebase, which charges for storage separately.
+These figures include the free hours and use Google's [prices for Sydney](https://cloud.google.com/run/pricing) in December 2026 and the script's default settings. More participants don't raise them, because the phone and watch apps don't use the backend. Their recordings go straight to Firebase, which charges for storage separately.
 
 There are two ways to be billed:
 
@@ -265,24 +263,20 @@ To test the full study flow, you also need the phone app. See [Install the Apps]
 
 If you lose a keystore or its password, participants must uninstall and reinstall the apps to get an update.
 
-In Cloud Shell, sign in again (Step 2) if the session restarted, then run:
+In Cloud Shell, sign in again (Step 2) if the session restarted, then run these commands. `v1.1.0` is an example of a release from the [Releases page](https://github.com/Australian-Future-Hearing-Initiative/crema/releases):
 
 ```bash
-cd crema
-git status
-git fetch --tags
-git checkout NEW_RELEASE
+cd ~/crema &&
+git fetch --tags &&
+git checkout v1.1.0 &&
 bash deploy_stack.sh
 ```
 
-Replace `NEW_RELEASE` with a release from the [Releases page](https://github.com/Australian-Future-Hearing-Initiative/crema/releases).
-
-- If `git status` lists changed files, read **Local changes** below first.
-- To go back, check out the release you had before.
+To go back, run the same commands with the release you had before.
 
 The script redeploys everything, including the security rules. Your secrets are kept. It also sets the backend back to instance-based billing, unless you start it with `BACKEND_BILLING=request` (see [Backend billing](#backend-billing)).
 
-**Local changes.** `install.sh` edits `backend/Dockerfile`, `backend/.dockerignore`, `frontend/Dockerfile` and `watch/app/build.gradle.kts`. If `git checkout` stops because of these edits, run `git stash`, then check out the release again. The installer redoes its edits on its next run. If you also changed files yourself, `git stash pop` brings your changes back.
+**Local changes.** `install.sh` edits `backend/Dockerfile`, `backend/.dockerignore`, `frontend/Dockerfile` and `watch/app/build.gradle.kts`. If `git checkout` stops because of these edits, run `git stash`, then the same commands again. The installer redoes its edits on its next run. If you also changed files yourself, `git stash pop` brings your changes back.
 
 To change a secret, for example a mistyped Mailgun key: in the Google Cloud Console, open **Security → Secret Manager**, select the secret and add a **New version**. Then run `deploy_stack.sh` again so the backend uses it.
 
@@ -306,11 +300,11 @@ Ensure the following are installed and running:
 Download a release (see [Step 3: Download PRISM](#step-3-download-prism) for choosing one) and move into the folder:
 
 ```bash
-git clone --branch RELEASE https://github.com/Australian-Future-Hearing-Initiative/crema.git
+git clone --branch v1.0.0 https://github.com/Australian-Future-Hearing-Initiative/crema.git &&
 cd crema
 ```
 
-To work on PRISM's code instead, leave out `--branch RELEASE` to get the `main` branch.
+To work on PRISM's code instead, leave out `--branch v1.0.0` to get the `main` branch.
 
 ### 3. Gather your credentials
 
