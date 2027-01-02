@@ -146,7 +146,11 @@ You can also install it yourself with a USB cable, using the `adb` command [belo
 
 ### Update the phone app
 
-When you build a new version with the same signing key, install it over the old one. The participant stays signed in:
+When you build a new version with the same signing key, install it over the old one. The participant stays signed in.
+
+If your study uses the watch, update the watch app at the same time. A phone app and a watch app from different releases may not work together.
+
+To install the phone app's update:
 
 - **Sideloaded:** the participant downloads the new APK, taps it and chooses **Update**.
 - **With adb:** connect the phone by USB, with **USB debugging** turned on in **Developer options**, and run:
