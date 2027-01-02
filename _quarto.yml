@@ -16,7 +16,7 @@ website:
       - href: guide/developer.qmd
         text: Setup Guide
       - href: guide/apps.qmd
-        text: App Install
+        text: Install the Apps
       - href: guide/user.qmd
         text: Researcher Guide
       - href: guide/participant.qmd
