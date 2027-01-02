@@ -13,7 +13,7 @@ The PRISM Research Portal is how researchers configure and run studies. It has t
 
 Both parts connect to your **Firebase** project for sign-in and data storage, so create it first with the [Firebase Setup](firebase.qmd) guide.
 
-Participants use the PRISM **Android** phone app and, optionally, the **Wear OS** watch app to collect data. See [Build the phone and watch apps](#build-the-phone-and-watch-apps) below, and the [Researcher Guide](user.qmd) for how to use them.
+Participants use the PRISM **Android** phone app and, optionally, the **Wear OS** watch app to collect data. See [Install the Apps](apps.qmd) for building them and getting them to participants, and the [Researcher Guide](user.qmd) for how to use them.
 
 ```{mermaid}
 flowchart TD
@@ -44,6 +44,19 @@ flowchart TD
 
 ```
 
+::: {.callout-warning}
+## Known gaps in this release
+
+These can lose study data:
+
+- If a file fails to upload from the phone, for example while the phone is offline, the phone app doesn't try again.
+- While the phone is uploading a rating, a rating tapped on the watch gets no phone recording.
+- Some watch audio or sensor data can be lost on the way from the watch to the phone.
+- **Download all** in the Research Portal saves only the newest 200 files that match your filters, and stops with an error above 200 MB, which is about 50 phone clips. To download in parts, filter by label or type. The date filter doesn't work with **Download all** yet.
+
+Check the data in the Research Portal early in a study, so you find problems while you can still fix them.
+:::
+
 ## Which path do I need?
 
 There are two ways to run the Research Portal. For a real study, deploy to Google Cloud.
@@ -56,17 +69,13 @@ There are two ways to run the Research Portal. For a real study, deploy to Googl
 | **Research Portal address** | `http://localhost:3000`, on your computer only | `https://YOUR_PROJECT_ID.web.app`, from anywhere |
 | **Sets up what the phone app needs** | No | Yes (Cloud Functions and Firebase Hosting) |
 | **Email for invites** | Mailgun or Gmail | Mailgun only |
-| **You run** | `install.sh` on your computer | `deploy_stack.sh` in Google Cloud Shell, in your browser |
+| **You run** | `install.sh` on your computer | `deploy_cloud.sh` in Google Cloud Shell, in your browser |
 
 Both paths use your Firebase project for accounts and data. Running locally doesn't keep study data on your computer. It only changes where the backend and Research Portal run.
 
 ## Before you start
 
 You need these for either path.
-
-### Access to the PRISM code
-
-The setup scripts download PRISM's code from GitHub. These repositories are private, so you need a GitHub account that AFHI has given access to.
 
 ### A Firebase project
 
@@ -92,15 +101,15 @@ PRISM emails invitations to participants.
 2. [Add a sending domain](https://help.mailgun.com/hc/en-us/articles/32884702360603-Domain-Verification-Setup-Guide) and verify it. Create the domain in Mailgun's **US** region, because PRISM sends through Mailgun's US address.
 3. Save the API key and the domain name (for example `mg.example.org`).
 
-You need your own web domain and access to its DNS settings. Verification can take a while, so start early. The free tier sends up to 100 emails a day.
+Invitations are sent from `mail@` your sending domain, for example `mail@mg.example.org`. You need your own web domain and access to its DNS settings. Verification can take a while, so start early. The free tier sends up to 100 emails a day.
 
 **Gmail** works only when you [run locally](#run-locally-development-and-testing). The cloud deploy supports Mailgun only.
 
 ## Deploy to Google Cloud
 
-The `deploy_stack.sh` script in [`prism-setup`](https://github.com/Australian-Future-Hearing-Initiative/prism-setup) puts PRISM into your own Google Cloud project, the one behind your Firebase project. It deploys three parts:
+The `deploy_cloud.sh` script in [`crema`](https://github.com/Australian-Future-Hearing-Initiative/crema) puts PRISM into your own Google Cloud project, the one behind your Firebase project. It deploys three parts:
 
-- **Backend** to **Cloud Run**, a Google service that runs it on demand.
+- **Backend** to **Cloud Run**, a Google service that runs it on demand. See [Backend billing](#backend-billing) for what this costs.
 - **Research Portal** to **Firebase Hosting**, at `https://YOUR_PROJECT_ID.web.app`.
 - **Cloud Functions**, which the phone app uses to join a study, and which record each upload so it shows in the Research Portal.
 
@@ -120,7 +129,7 @@ Check that you have:
 | `mailgun-api-key` | Your Mailgun API key. |
 | `mailgun-authorized-domain` | Your Mailgun sending domain, for example `mg.example.org`. |
 | `firebase-api-key` | Your Firebase **Web API Key**. |
-| `firebase-service-account-key` | The full contents of your service account key file. Open it in a text editor and copy everything. |
+| `firebase-service-account-key` | Your service account key file. The script reads it from a file (see [Step 3](#step-3-download-prism)) or asks you to paste its contents. |
 
 ::: {.callout-note}
 The scripts and backend are set up for the `australia-southeast1` (Sydney) region. Create Firestore and Storage there, and keep the default region when the script asks. Other regions need extra changes that this guide doesn't cover yet.
@@ -132,9 +141,9 @@ Go to <https://shell.cloud.google.com> and sign in with your Owner account.
 
 Cloud Shell closes after an hour without activity. Your home folder is kept, but other files (such as anything in `/tmp`) are lost.
 
-### Step 2: Sign in to Google Cloud, Firebase and GitHub
+### Step 2: Sign in to Google Cloud and Firebase
 
-Run these three commands. You need to do this once per Cloud Shell session.
+Run these two commands.
 
 ```bash
 gcloud auth login
@@ -148,75 +157,101 @@ firebase login --no-localhost
 
 Open the link it prints, sign in, and paste the code back into Cloud Shell.
 
-```bash
-gh auth login
-```
+### Step 3: Download PRISM
 
-Choose **GitHub.com → HTTPS → Login with a web browser**. When asked whether to authenticate Git with your GitHub credentials, answer **Yes**, because the script uses Git to download PRISM's code.
-
-### Step 3: Download `prism-setup`
+Pick a release on the [Releases page](https://github.com/Australian-Future-Hearing-Initiative/crema/releases) and download it. `v1.0.0` is an example:
 
 ```bash
-gh repo clone Australian-Future-Hearing-Initiative/prism-setup -- --depth 1
-cd prism-setup
+git clone --branch v1.0.0 https://github.com/Australian-Future-Hearing-Initiative/crema.git &&
+cd crema
 ```
+
+To skip pasting the service account key later, upload it now. In Cloud Shell, click **More (⋮) → Upload** and choose your key file. It arrives in your home folder. Move it into `crema` with the name the script looks for:
+
+```bash
+mv ~/YOUR_KEY_FILE.json ~/crema/serviceAccountKey.prod.json
+```
+
+The script checks that the key belongs to your project before it uses it.
 
 ### Step 4: Run the deploy script
 
 ```bash
-bash deploy_stack.sh
+cd ~/crema
+bash deploy_cloud.sh
 ```
 
 Answer the prompts:
 
 | Prompt | What to enter |
 |---|---|
-| Which environment | `2` (**production**). This deploys the released code from the `main` branch. (`1` deploys `staging`, AFHI's work in progress.) |
+| Which environment | `2` (**production**). Both choices deploy the release you cloned. With `2`, the script looks for the key file name used in Step 3. |
 | GCP Project ID | Your Firebase project ID, for example `prism-mylab-1a2b3`. Find it in the Firebase Console under **Settings → General**. |
 | GCP Region | Press **Enter** to keep `australia-southeast1`. |
 | Firebase Project ID | The same project ID again. |
 | Cloud Run service name | Press **Enter** to keep `prism-backend`. |
+| Storage trigger region | Press **Enter** to keep `australia-southeast1`. |
+| Firestore trigger region | Press **Enter** to keep `australia-southeast1`. |
 
-The script then asks for the five secrets. What you type is hidden. For the service account key, paste the JSON, press **Enter**, then press **Ctrl+D**.
+After it turns on the Google Cloud services, the script asks for any secrets it doesn't have yet. The one-line secrets are hidden as you type. If you didn't upload the service account key in Step 3, paste its JSON when asked, press **Enter**, then press **Ctrl+D**. The pasted key shows on screen, so clear the terminal afterwards with `clear`.
 
-If you run the script again later, it skips any secret that already exists.
+When it finishes, the script shows **Deployment complete**, with the addresses of your Research Portal and backend.
 
-Then the script:
+If it stops with an error or shows **Deployment finished with errors**, fix the error and run the script again. It keeps the secrets you've already entered.
 
-1. Turns on the Google Cloud services it needs: Cloud Run, Artifact Registry, Secret Manager and Cloud Build.
-2. Lets Cloud Run read the secrets, and lets Cloud Build deploy to Cloud Run.
-3. Saves the five secrets in Secret Manager.
-4. Builds the backend from `main` and deploys it to Cloud Run. It keeps only the 5 newest backend images, to limit storage costs.
-5. Installs Flutter in your Cloud Shell home folder (first run only), builds the Research Portal from `main` so it talks to your Cloud Run backend, and deploys it to Firebase Hosting.
-6. Installs Python 3.12 if needed and deploys the Cloud Functions.
-7. Prints your backend address, its API docs address and your Research Portal address.
-
-::: {.callout-warning}
-If the Cloud Functions step fails, the script only prints a warning and still ends with **Deployment complete**. Look for `Cloud Functions deploy failed` or `skipping Cloud Functions deploy` in the output. If you see one, run the command it prints. On a brand-new project the first functions deploy can fail while Google finishes setting up permissions. Wait a few minutes and try again.
-:::
-
-### Step 5: Deploy the security rules
-
-::: {.callout-important}
-`deploy_stack.sh` doesn't deploy the Firestore and Storage security rules yet, so do this step by hand.
-:::
-
-Security rules decide what the phone app may read and write. Until you deploy PRISM's rules, your project keeps the rules Firebase created. In production mode these block the phone app. In test mode they let anyone read and change your data.
-
-Right after the script finishes, in the same Cloud Shell session, run:
+If you uploaded the service account key in Step 3, delete it from Cloud Shell once the deploy has finished. The key is now stored in Secret Manager:
 
 ```bash
-cd /tmp/prism-backend-deploy
-firebase deploy --only firestore,storage --project YOUR_PROJECT_ID
+rm ~/crema/serviceAccountKey.prod.json
 ```
 
-If Firebase asks whether Storage rules may read Firestore, answer **Yes**. The Storage rules check Firestore to confirm a participant has joined the study before accepting an upload.
+### Backend billing
 
-If Cloud Shell has restarted since the script ran, `/tmp/prism-backend-deploy` is gone. Download the backend again first:
+Google charges about US$0.08 for each hour the backend runs. It runs while the Research Portal is in use, which means someone opens it or clicks something that loads or saves data, and stops up to 15 minutes later. A tab left open but untouched doesn't count. About the first 55 hours each month are free if your billing account has no other Cloud Run usage.
+
+| Research Portal in use | Cost per month |
+|---|---|
+| 2 hours every weekday | Free |
+| 8 hours every weekday | About US$9 |
+| Day and night | About US$55 |
+
+These figures include the free hours and use Google's [prices for Sydney](https://cloud.google.com/run/pricing) in December 2026 and the script's default settings. More participants don't raise them, because the phone and watch apps don't use the backend. Their recordings go straight to Firebase, which charges for storage separately.
+
+There are two ways to be billed:
+
+- **For the time the backend runs (recommended, and the default).** Google calls this **instance-based billing**. Invitations go out quickly, because the backend keeps running at full speed after you click send.
+- **Only while the backend answers the Research Portal.** Google calls this **request-based billing**. It costs less if the Research Portal is used for many hours. But Google slows the backend down as soon as it has answered, and the emails are sent after that. In a test, 4 invitations took about 14 seconds instead of 2 to 3.
+
+To choose the second way, use this command every time you deploy:
 
 ```bash
-gh repo clone Australian-Future-Hearing-Initiative/prism-flutter-backend /tmp/prism-backend-deploy -- --depth 1
+BACKEND_BILLING=request bash deploy_cloud.sh
 ```
+
+The Research Portal says **Emails sent successfully** before the emails go out. It says this even if Mailgun then refuses them, or the backend stops first, for example during a deploy. No one is told, so ask participants to tell you if their invitation doesn't arrive.
+
+### Step 5: Add your researchers
+
+Only researchers on the allow-list can use the Research Portal. The list starts empty, so add yourself first.
+
+In the [Firebase Console](https://console.firebase.google.com/), open your project, then **Databases & Storage → Firestore**. Click **Start collection** and fill in the form. Type the email address in lower case:
+
+```text
+Start a collection
+
+1  Give the collection an ID
+   Collection ID:  allowedResearchers
+   Click Next
+
+2  Add its first document
+   Document ID:    jane.smith@example.edu
+   Field:          not needed, click ⊖ to remove this row
+   Click Save
+```
+
+For each other researcher, open the collection, click **Add document** and repeat step 2.
+
+Changes apply straight away. To remove someone, delete their document.
 
 ### Step 6: Check it works
 
@@ -226,25 +261,42 @@ gh repo clone Australian-Future-Hearing-Initiative/prism-flutter-backend /tmp/pr
 4. Open **Firestore → Rules** and **Storage → Rules**. They should show PRISM's rules, not the defaults. For example, the Storage rules mention `checkParticipantInFirestore`.
 5. Create a test experiment and invite yourself as a participant (see the [Researcher Guide](user.qmd)). The invitation email should arrive. This checks Mailgun.
 
-To test the full study flow, you also need the phone app. See [Build the phone and watch apps](#build-the-phone-and-watch-apps).
+To test the full study flow, you also need the phone app. See [Install the Apps](apps.qmd).
 
 ### Update to a newer version
 
-In Cloud Shell, sign in again (Step 2) if the session restarted, then run:
+**Back up your credentials first.** Keep a copy of these files outside the `crema` folder:
+
+- `.env`, `.env-config/`, `serviceAccountKey*.json` and `google-services*.json`
+- the Android signing keystores (`*.jks`) in `phone/android/app/` and `watch/app/`
+- the keystore passwords, `key*.properties` in `phone/android/`
+
+If you lose a keystore or its password, participants must uninstall and reinstall the apps to get an update.
+
+Before you update, check that all your researchers are on the [allow-list](#step-5-add-your-researchers). Anyone who isn't loses access to the Research Portal.
+
+In Cloud Shell, sign in again (Step 2) if the session restarted, then run these commands. `v1.1.0` is an example of a release from the [Releases page](https://github.com/Australian-Future-Hearing-Initiative/crema/releases):
 
 ```bash
-cd prism-setup
-git pull
-bash deploy_stack.sh
+cd ~/crema &&
+git fetch --tags &&
+git checkout v1.1.0 &&
+bash deploy_cloud.sh
 ```
 
-Choose `2` (production) again. The script downloads the latest `main` code and redeploys everything. Your secrets are kept. Then repeat [Step 5](#step-5-deploy-the-security-rules), in case the rules changed.
+To upgrade [the apps](apps.qmd#update-the-phone-app), do the same in the `crema` folder on your own computer, with `bash install.sh` instead of `bash deploy_cloud.sh`. If your study uses the watch, update both apps at the same time. A phone app and a watch app from different releases may not work together.
 
-To change a secret, for example a mistyped Mailgun key: in the Google Cloud Console, open **Security → Secret Manager**, select the secret and add a **New version**. Then run `deploy_stack.sh` again so the backend uses it.
+To go back, run the same commands with the release you had before.
+
+The script redeploys everything, including the security rules. Your secrets are kept. It also sets the backend back to instance-based billing, unless you start it with `BACKEND_BILLING=request` (see [Backend billing](#backend-billing)).
+
+**Local changes.** `install.sh` edits `backend/Dockerfile`, `backend/.dockerignore`, `frontend/Dockerfile` and `watch/app/build.gradle.kts`. If `git checkout` stops because of these edits, run `git stash`, then the same commands again. The installer redoes its edits on its next run. If you also changed files yourself, `git stash pop` brings your changes back.
+
+To change a secret, for example a mistyped Mailgun key: in the Google Cloud Console, open **Security → Secret Manager**, select the secret and add a **New version**. Then run `deploy_cloud.sh` again so the backend uses it.
 
 ## Run locally (development and testing)
 
-This path runs the backend and Research Portal in Docker on your own computer, using the `install.sh` script in [`prism-setup`](https://github.com/Australian-Future-Hearing-Initiative/prism-setup). Use it to try PRISM or to work on its code.
+This path runs the backend and Research Portal in Docker on your own computer, using the `install.sh` script in [`crema`](https://github.com/Australian-Future-Hearing-Initiative/crema). Use it to try PRISM or to work on its code.
 
 It stops when you stop Docker or turn off your computer. It doesn't deploy the Cloud Functions or Firebase Hosting that the phone app and invitation links need. For a real study, [deploy to Google Cloud](#deploy-to-google-cloud).
 
@@ -259,12 +311,14 @@ Ensure the following are installed and running:
 
 ### 2. Clone the repository
 
-Execute the following commands in your terminal to download the repository and move into the folder:
+Download a release (see [Step 3: Download PRISM](#step-3-download-prism) for choosing one) and move into the folder:
 
 ```bash
-git clone https://github.com/Australian-Future-Hearing-Initiative/prism-setup.git
-cd prism-setup
+git clone --branch v1.0.0 https://github.com/Australian-Future-Hearing-Initiative/crema.git &&
+cd crema
 ```
+
+To work on PRISM's code instead, leave out `--branch v1.0.0` to get the `main` branch.
 
 ### 3. Gather your credentials
 
@@ -284,14 +338,7 @@ Save your Gmail address and the App Password. Gmail allows up to 100 emails a da
 
 ### 4. Run the installer
 
-::: {.callout-warning title="Known problems on the main branch"}
-The local path on `prism-setup`'s `main` branch has two known problems:
-
-- **The Research Portal can't reach the backend, so you can't log in.** A fix is on `prism-setup`'s `staging` branch. To use it, run `git switch staging` in the `prism-setup` folder before you run the installer. You can still choose **production** in the installer.
-- **Your email settings aren't saved on a first install.** After the installer finishes, open the `.env` file in the `prism-setup` folder. If `MAILGUN_API_KEY` and `MAILGUN_AUTHORIZED_DOMAIN` (or, for Gmail, `MAIL_USERNAME`, `MAIL_FROM` and `MAIL_PASSWORD`) are empty, fill them in. Then run `docker compose down` and `docker compose up -d`.
-:::
-
-Run the install script from the `prism-setup` folder:
+Run the install script from the `crema` folder:
 
 ```bash
 bash install.sh
@@ -299,28 +346,25 @@ bash install.sh
 
 When it asks:
 
-- **Which environment:** choose **production**. This uses the released code from the `main` branch. (**staging** is AFHI's work in progress.)
+- **Which environment:** choose **production**. Both choices install the release you cloned. The choice only picks which saved Firebase files and signing key the installer uses. These pages assume production.
 - **Cloud Functions region:** press **Enter** to keep `australia-southeast1`.
 - **Firebase Android App ID:** press **Enter** to skip. It's only needed for Firebase App Distribution.
-- **Apply Firebase environment configuration:** choose **Yes** the first time.
-- **Build the Android app** and **build the WearOS app:** choose **No**, unless you are building the apps (see [below](#build-the-phone-and-watch-apps)).
+- **Build the Android app** and **build the WearOS app:** choose **No**, unless you are building the apps (see [Install the Apps](apps.qmd)).
 - **Start the Docker stack:** choose **Yes**.
 
-The installer builds the Docker containers, starts them, and opens the Research Portal at <http://localhost:3000>.
+The installer builds the Docker containers, starts them, and opens the Research Portal at <http://localhost:3000>. Before you sign up, [add your email address to the allow-list](#step-5-add-your-researchers).
 
 ### 5. Stop and start
 
-To stop the services:
+To stop the services, run this from the `crema` folder:
 
 ```bash
-cd prism-setup
 docker compose down
 ```
 
 To start them again (without rebuilding):
 
 ```bash
-cd prism-setup
 docker compose up -d
 ```
 
@@ -328,10 +372,8 @@ Then open <http://localhost:3000> for the Research Portal. The backend API docs 
 
 ### Without Docker
 
-If you prefer to run and develop the services independently without Docker, follow the manual instructions documented at [prism-flutter-backend repo](https://github.com/Australian-Future-Hearing-Initiative/prism-flutter-backend) and the [prism-flutter-web-frontend repo](https://github.com/Australian-Future-Hearing-Initiative/prism-flutter-web-frontend).
+If you prefer to run and develop the services independently without Docker, follow the manual instructions documented in the [`backend` folder](https://github.com/Australian-Future-Hearing-Initiative/crema/tree/main/backend) and the [`frontend` folder](https://github.com/Australian-Future-Hearing-Initiative/crema/tree/main/frontend).
 
 ## Build the phone and watch apps
 
-You build the phone and watch apps on your own computer, not in Cloud Shell. Run `bash install.sh`, choose the same environment as above, and answer **Yes** when it asks to build the Android app and the WearOS app.
-
-The apps rely on the Cloud Functions and Firebase Hosting from [Deploy to Google Cloud](#deploy-to-google-cloud), so deploy first.
+Each lab builds its own phone and watch apps, on its own computer. [Install the Apps](apps.qmd) has the steps, from the tools you need to getting the apps onto participants' phones and watches.
