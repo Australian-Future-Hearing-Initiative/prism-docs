@@ -26,11 +26,20 @@ PRISM collects audio and health data from participants. Most of it is stored in 
 
 ### What the app uploads
 
-While a recording session is open, and if the experiment has **Phone Microphone** on, the participant's phone records audio continuously. Each time the participant presses a rating button, on the phone or the watch, the app uploads:
+During a recording session, the phone and watch record continuously, but only what the study's sensor settings turn on. Each time the participant presses a rating button, the phone app uploads:
 
-- An unprocessed audio clip of up to 30 seconds, ending at the button press. If **Upload Raw Audio** is off, the app sends a short text record of the rating and sound classification instead, and no audio. If **Phone Microphone** is off, a rating on the phone uploads no audio and no rating record.
-- Readings from Android Health Connect for the previous 30 minutes, if the participant allowed access (Android 14 or newer): heart-rate variability if the experiment has **Heart Rate** on, and skin temperature if it has **Temperature** on. These readings come from any app on the phone that writes them to Health Connect.
-- If the participant rates on the watch: the watch's audio clip (or, with the watch's Upload Raw Audio off, a text record of the rating), plus the accelerometer, gyroscope and heart-rate readings since the previous watch rating (for motion, at most the last 30 minutes), for the sensors the experiment turns on. The watch doesn't record temperature yet.
+| Setting | From the phone | From the watch, when the rating is given there |
+|---|---|---|
+| **Phone Microphone** | An unprocessed audio clip of up to 30 seconds, ending at the button press | |
+| **Watch Microphone** | | An audio clip of up to 30 seconds, ending at the button press |
+| **Watch IMU** | | Accelerometer and gyroscope readings |
+| **Heart Rate** | Heart-rate variability from Health Connect | Heart-rate readings |
+| **Temperature** | Skin temperature from Health Connect | Air temperature, if the watch has a sensor for it. The Pixel Watch 2 doesn't. |
+
+- **Upload Raw Audio:** if it's off for a microphone, a short text file is uploaded instead of the clip. It holds the rating and, for the phone, the sound classification.
+- **Health Connect** is Android's store for health data. The phone app reads the last 30 minutes, if the participant allows it. The readings come from other apps, such as the watch's own companion app.
+- **Watch readings** cover the time since the last rating on the watch, or since the session started. Accelerometer and gyroscope readings go back about 30 minutes at most.
+- **Triggers** prompt the participant when the sound level passes a limit you set. If the study uses them, the phone app also measures the sound level between sessions. It doesn't save or upload that audio.
 
 PRISM doesn't collect location data, and its apps and Research Portal don't use analytics or crash reporting.
 
@@ -39,11 +48,12 @@ PRISM doesn't collect location data, and its apps and Research Portal don't use 
 | Where | What's stored |
 |---|---|
 | **Firebase Authentication** | Researchers' email addresses and password hashes. Participants' Google account email, name and profile photo URL, from signing in to the app with Google. |
-| **Cloud Firestore** (database) | Experiment settings. Participants' names, email addresses and invitation status. A record of each uploaded file: rating, sound classification, time, size and the Android device ID of the phone or watch that made it. |
-| **Cloud Storage** (files) | The uploaded files. File names include the date and time (UTC), the rating (for watch sensor files, the sensor name), participant's user ID, experiment ID and the phone's or watch's Android device ID, but not the participant's name or email address. |
+| **Cloud Firestore** (database) | Experiment settings. Researchers' email addresses, in the list of who can use the Research Portal. Participants' names, email addresses and invitation status. A record of each uploaded file: rating, sound classification, time, size and the Android device ID of the phone or watch it came from. |
+| **Cloud Storage** (files) | The uploaded files. File names include the date and time (UTC), rating or sensor name, participant's user ID, experiment ID and the phone's or watch's Android device ID, but not the participant's name or email address. |
 | **Cloud Logging** | Server logs containing participants' user IDs and device IDs, kept for 30 days by default. |
-| **Participant's phone** | Audio recorded since the last rating, which is deleted when the session ends. Files that failed to upload stay on the phone and are never sent again. Uninstalling the app deletes them. Watch files that failed to upload are deleted the next time the app starts. Uploaded files are deleted. Sound classification runs on the phone. |
-| **Participant's watch** | Audio clips, even when Upload Raw Audio is off. The watch app doesn't currently delete them. The watch uploads nothing directly; its data goes via the phone. |
+| **Participant's phone** | Audio recorded since the last rating, which is deleted when the session ends. Uploaded files are deleted. Files that failed to upload aren't sent again: the phone's own files stay until the app is uninstalled, and the watch's files are deleted the next time the app starts. Sound classification runs on the phone. |
+| **Participant's watch** | Audio recorded since the last rating, which stays after the session ends, until the next session starts. Clips and readings go to the phone and are then deleted from the watch, even if sending them fails. The watch uploads nothing directly. |
+| **Participant's Google account** | If backup is turned on, Android can [copy app files](https://developer.android.com/identity/data/autobackup) still on the phone or watch to the participant's own account. |
 | **Your computer / server host** | Any files you download. If you run PRISM locally, also its credentials, including the service account key, which gives full access to all study data. |
 | **Email provider** (Mailgun or Gmail) | Invited participants' email addresses, your invitation text and the experiment link. |
 | **Google Forms** (optional) | Whatever your survey asks. PRISM doesn't pass any participant details to the form. |
@@ -52,7 +62,7 @@ PRISM doesn't collect location data, and its apps and Research Portal don't use 
 
 - **Location:** you choose where Firestore and Cloud Storage keep data when you set them up in Steps 10 and 11 (this guide uses `australia-southeast1`, Sydney), and you can't change it later. Firebase Authentication doesn't offer a choice of location. See [Firebase locations](https://firebase.google.com/docs/projects/locations).
 - **Security:** Firestore and Cloud Storage encrypt data in transit and at rest. Anyone with access to your Firebase project or service account key can see all study data, so keep that group small.
-- **Retention and withdrawal:** data stays until you delete it. Removing a participant in the Research Portal deletes their uploaded files and records, and deleting an experiment deletes all of its data. Participants' sign-in accounts aren't deleted automatically (delete them under **Authentication** in the Firebase console), and you'll need to delete any downloaded copies yourself. Participants can't delete their data or leave an experiment from the app, so your withdrawal procedure should ask them to contact you. The app's profile screen has a **Delete account** button: it deletes the participant's sign-in account at once, without asking, but not their data, and the app can then no longer upload.
+- **Retention and withdrawal:** data stays until you delete it. Removing a participant in the Research Portal deletes their uploaded files and records, and deleting an experiment deletes all of its data. Participants' sign-in accounts aren't deleted automatically (delete them under **Authentication** in the Firebase console), and you'll need to delete any downloaded copies yourself. Participants can't delete their data or leave an experiment from the app, so your withdrawal procedure should ask them to contact you. The **Delete account** button on the phone app's profile page deletes only their sign-in account, straight away.
 
 ## Create a Firebase project
 
