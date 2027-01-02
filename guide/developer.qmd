@@ -201,7 +201,7 @@ After it turns on the Google Cloud services, the script asks for any secrets it 
 
 When it finishes, the script shows **Deployment complete**, with the addresses of your Research Portal and backend.
 
-If it stops with an error or shows **Deployment finished with errors**, fix the error and run the script again. It keeps the secrets you've already entered. On a brand-new project, deploying the Cloud Functions can fail while Google finishes setting up permissions. If so, wait a few minutes and run the script again.
+If it stops with an error or shows **Deployment finished with errors**, fix the error and run the script again. It keeps the secrets you've already entered.
 
 ### Backend billing
 
